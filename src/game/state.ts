@@ -11,7 +11,7 @@ export interface RoomState {
 
 // structure of the object holding mutable game state
 export interface GameState {
-  player: {
+    player: {
     roomId: string;                     // id of the room the player is currently in
     inventory: string[];               // item ids in inventory
     maxSlots: number;                  // how many items the player can hold
@@ -69,4 +69,13 @@ export function findItem(state: GameState, itemId: string): ItemLocation | null 
     if (room.items.includes(itemId)) return { where: "room", roomId };
   }
   return null;
+}
+
+
+// a fixture's CURRENT affordances, using state, found using the worlds fixture index
+// or reference to ID of EACH fixture
+export function fixtureAffordances(world: World, state: GameState, fixtureId: string): string[] {
+  const entry = world.fixtures[fixtureId];
+  if (!entry) return[];
+  return state.rooms[entry.roomId]?.fixtures[fixtureId] ?? [];
 }
