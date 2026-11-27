@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import { ItemsFileSchema, RoomsFileSchema, type Item, type Room } from "./schemas.js";
+import { ItemsFileSchema, RoomsFileSchema, RulesFileSchema, type Fixture, type Rule, type Item, type Room } from "./schemas.js";
 
 
 // EVERY ID MUST BE UNIQUE: any item, room or fixture CANNOT share an ID - as this is how interaction is determined
@@ -30,6 +30,8 @@ function checkGlobalIds(items: Item[], rooms: Room[]): void {
 export interface World {
     items: Record<string, Item>;
     rooms: Record<string, Room>;
+    fixtures: Record<string, { roomId: string; fixture: Fixture}>;      // fixtures map fixture ID to the room its in, description, and affordances
+    rules: Rule[];      // all the rules in the world
     startRoomId: string;
 }
 
@@ -56,20 +58,111 @@ function indexById<T extends { id: string }>(list: T[], label: string): Record<s
     return byId;
 }
 
-export function buildWorld(rawItems: unknown, rawRooms: unknown): World {
+// validate every ID in a rule exists and is right kind
+function checkRuleReferences(rules: Rule[], items: World["items"], fixtures: World["fixtures"]): void {
+  const isItem = (id: string) => Object.hasOwn(items, id);
+  const isFixture = (id: string) => Object.hasOwn(fixtures, id);
+  
+  // Known tags and affordances:
+  // Item tags never change, so the full set is known up front.
+  const itemTags = new Set(Object.values(items).flatMap((item) => item.tags));
+
+    // A fixture's possible affordances = its starting ones + any a rule can add.
+  const fixtureAffordances = new Map<string, Set<string>>();
+  for (const [id, { fixture }] of Object.entries(fixtures)) {
+    fixtureAffordances.set(id, new Set(fixture.affordances));
+  }
+  for (const rule of rules) {
+    for (const effect of rule.effects) {
+      if (effect.type === "add_affordance") fixtureAffordances.get(effect.fixtureId)?.add(effect.affordance);
+    }
+  }
+  const anyAffordance = new Set([...fixtureAffordances.values()].flatMap((set) => [...set]));
+
+  for (const rule of rules) {
+    const where = (part: string) => `Rule "${rule.id}" ${part}`;
+
+    const needItem = (id: string, part: string) => {
+      if (!isItem(id)) throw new WorldError(`${where(part)} refers to unknown item "${id}"`);
+    };
+    const needFixture = (id: string, part: string) => {
+      if (!isFixture(id)) throw new WorldError(`${where(part)} refers to unknown fixture "${id}"`);
+    };
+    const needStateKey = (itemId: string, key: string, part: string) => {
+      needItem(itemId, part);
+      if (!Object.hasOwn(items[itemId]!.state ?? {}, key)) {
+        throw new WorldError(`${where(part)} uses state "${key}", which item "${itemId}" doesn't have`);
+      }
+    };
+    const needAffordance = (fixtureId: string, affordance: string, part: string) => {
+      needFixture(fixtureId, part);
+      if (!fixtureAffordances.get(fixtureId)!.has(affordance)) {
+        throw new WorldError(`${where(part)} uses affordance "${affordance}", which fixture "${fixtureId}" can never have`);
+      }
+    };
+
+
+    const { item, target } = rule.match;
+    if ("id" in item) needItem(item.id, "match.item");
+    if ("tag" in item && !itemTags.has(item.tag)) {
+      throw new WorldError(`${where("match.item")} uses tag "${item.tag}", which no item has`);
+    }
+    if ("id" in target && !isItem(target.id) && !isFixture(target.id)) {
+      throw new WorldError(`${where("match.target")} refers to unknown item or fixture "${target.id}"`);
+    }
+    if ("tag" in target && !itemTags.has(target.tag) && !anyAffordance.has(target.tag)) {
+      throw new WorldError(`${where("match.target")} uses tag "${target.tag}", which no item or fixture has`);
+    }
+
+    for (const req of rule.requires) {
+      switch (req.type) {
+        case "has_item":           needItem(req.itemId, "requires"); break;
+        case "item_state":         needStateKey(req.itemId, req.key, "requires"); break;
+        case "fixture_affordance": needAffordance(req.fixtureId, req.affordance, "requires"); break;
+        case "has_tag":
+          if (!itemTags.has(req.tag)) throw new WorldError(`${where("requires")} uses tag "${req.tag}", which no item has`);
+          break;
+      }
+    }
+
+    for (const effect of rule.effects) {
+      switch (effect.type) {
+        case "set_item_state":     needStateKey(effect.itemId, effect.key, "effects"); break;
+        case "add_affordance":     needFixture(effect.fixtureId, "effects"); break;
+        case "remove_affordance":  needAffordance(effect.fixtureId, effect.affordance, "effects"); break;
+        case "set_flag":           break;
+      }
+    }
+  }
+}
+
+
+export function buildWorld(rawItems: unknown, rawRooms: unknown, rawRukles: unknown = { rules: []}): World {        // rules default to empty, so existing tests dont break
     // 1. Shape: does each file match its schema?
     const itemsFile = parseOrThrow(ItemsFileSchema, rawItems, "items.json");
     const roomsFile = parseOrThrow(RoomsFileSchema, rawRooms, "rooms.json");
+    const rulesFile = parseOrThrow(RulesFileSchema, rawRukles, "rules.json");
 
     // 2. Uniqueness: no two things share an id
     checkGlobalIds(itemsFile.items, roomsFile.rooms);
     const items = indexById(itemsFile.items, "item");
     const rooms = indexById(roomsFile.rooms, "room");
+    indexById(rulesFile.rules, "rule")      // checked for duplicates
+
+    // Checked every global ID is unique - so can index our fixtures
+    const fixtures: World["fixtures"] = {};
+    for (const room of roomsFile.rooms) {
+        for (const fixture of room.fixtures) {
+            fixtures[fixture.id] = { roomId: room.id, fixture }
+        }
+    }
+
 
     // 3. References: every id that points somewhere points at something real
     if (!rooms[roomsFile.start]) {
         throw new WorldError(`Start room "${roomsFile.start}" does not exist`);
     }
+    checkRuleReferences(rulesFile.rules, items, fixtures)
 
     // Enforce that each item can only exist in one room.
     // E.g. item with id "cellar_key" can't be both in the cellar and the hall.
@@ -92,7 +185,7 @@ export function buildWorld(rawItems: unknown, rawRooms: unknown): World {
         }
     }
 
-    return { items, rooms, startRoomId: roomsFile.start };
+    return { items, rooms, startRoomId: roomsFile.start, fixtures, rules: rulesFile.rules };
 }
 
 
@@ -100,5 +193,5 @@ export function buildWorld(rawItems: unknown, rawRooms: unknown): World {
 export function loadWorld(dataDir = "data"): World {
     const read = (file: string): unknown =>
         JSON.parse(readFileSync(join(dataDir, file), "utf8"));
-    return buildWorld(read("items.json"), read("rooms.json"));
+    return buildWorld(read("items.json"), read("rooms.json"), read("rules.json"));
 }

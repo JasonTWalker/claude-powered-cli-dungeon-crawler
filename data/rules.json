@@ -1,0 +1,14 @@
+{
+  "rules": [
+    {
+      "id": "light_torch",          
+      "match": { "item": { "tag": "ignition_source" }, "target": { "id": "torch" } },
+      "requires": [
+        { "type": "has_item", "itemId": "torch", "failMessage": "The player is not holding the torch." },
+        { "type": "item_state", "itemId": "torch", "key": "lit", "value": false, "failMessage": "The torch is already lit." }
+      ],
+      "effects": [{ "type": "set_item_state", "itemId": "torch", "key": "lit", "value": true }],
+      "message": "The oil-soaked rags catch and the torch burns steadily."
+    }
+  ]
+}
