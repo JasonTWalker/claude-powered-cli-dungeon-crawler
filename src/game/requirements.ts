@@ -1,6 +1,7 @@
 import type { World } from "./world.js";
-import type { GameState } from "./state.js";
+import { fixtureAffordances, type GameState } from "./state.js";
 import { fail, type ToolOutcome } from "../tools/types.js";
+import type { Requirement } from "./schemas.js";    // turn schema into a type
 
 
 
@@ -9,10 +10,7 @@ import { fail, type ToolOutcome } from "../tools/types.js";
 // has_item: torch - the player has the torch in their inventory
 // has_tag: ignition_source - the player has an ignition source in their inventory
 // item_state: { torch, state: unlit} - the torch must be unlit, can't light an already lit torch
-export type Requirement =
-  | { type: "has_item"; itemId: string; failMessage: string }
-  | { type: "has_tag"; tag: string; failMessage: string }
-  | { type: "item_state"; itemId: string; key: string; value: boolean; failMessage: string };
+export type { Requirement }
 
 
 
@@ -24,7 +22,9 @@ function isMet(world: World, state: GameState, req: Requirement): boolean {
       return state.player.inventory.some((id) => world.items[id]?.tags.includes(req.tag));      // only check carried items
     case "item_state": 
       return (state.itemStates[req.itemId]?.[req.key] ?? false) === req.value;      // unset keys default to false 
-  }
+    case "fixture_affordance":
+      return fixtureAffordances(world, state, req.fixtureId).includes(req.affordance)
+    }
 }
 
 // Returns the first unmet requirement as a failure, or null if all are met.
