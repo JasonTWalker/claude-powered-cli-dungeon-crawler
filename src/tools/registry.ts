@@ -8,6 +8,7 @@ import { dropTool } from "./inventory/drop.js";
 import { checkInventoryTool } from "./inventory/checkInventory.js";
 import { examineItemTool } from "./inventory/examineItem.js";
 import { lightTorchTool } from "./actions/lightTorch.js";
+import { useItemTool } from "./actions/useItem.js";
 
 
 // map tool definitions to their dispatch
@@ -50,4 +51,4 @@ export function createRegistry(tools: AnyGameTool[]): Registry {
 }
 
 // export the registry for the game
-export const registry = createRegistry([checkInventoryTool, examineItemTool, pickUpTool, dropTool, lightTorchTool]);
+export const registry = createRegistry([checkInventoryTool, examineItemTool, pickUpTool, dropTool, useItemTool]);
