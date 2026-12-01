@@ -1356,6 +1356,66 @@ export const RequirementSchema = z.discriminatedUnion ("type", [            // a
 
 </details>
 
+#### Defining Rules
+
+Rules are how we map requirements to an action, with a corresponding effect.
+
+<details><summary>Show Rules Implementation </summary>
+As with other parts of the engine, the schema for Rules and Effects has been defined with a script JSON Zod Schema. To be defined as a JSON file and built into the World:
+
+```
+// the outcome of a successful rule application
+// e.g. light torch requirements successful, set_item_state "lit" of "torch" to true
+export const EffectSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("set_item_state"), itemId: IdSchema, key: TagSchema, value: z.boolean() }).strict(),
+  z.object({ type: z.literal("set_flag"), flag: TagSchema, value: z.boolean() }).strict(),
+  z.object({ type: z.literal("add_affordance"), fixtureId: IdSchema, affordance: TagSchema }).strict(),
+  z.object({ type: z.literal("remove_affordance"), fixtureId: IdSchema, affordance: TagSchema }).strict(),
+]);
+
+
+// how each rule in the rules table is defined
+// 
+export const RuleSchema = z
+  .object({
+    id: IdSchema,                                                                               // "light_torch_rule"
+    match: z.object({ item: MatcherSchema, target: MatcherSchema }).strict(),                   // id: "torch", tag: "ignition_source"
+    requires: z.array(RequirementSchema),                                                       // Requires { "has_item": "torch"}, { "has_tag": "ignition_source"}
+    effects: z.array(EffectSchema).min(1),                                                      // Effects { "set_item_state", "torch", "lit": true}
+    message: z.string().min(1).optional(), // a fact for Claude to narrate on success           // message: "The torch blazes into flame."
+  })
+  .strict();
+
+
+// to validate the rules.json file at compile time or with "npm run typecheck"
+export const RulesFileSchema = z.object({ rules: z.array(RuleSchema) }).strict();
+```
+- A target helper function is used to determine whether the target ID is an item_id or a fixture_id, and return information on whether the object is accessible - e.g. item is successfully carried / or inaccessible, the item is on the floor or in another room or non-existent.
+- Then if the target is successful and the id's are accessible, the corresponding rule is identified.
+- Then the requirements are checked.
+- Then the rule is applied.
+
+Example Rules Schema:
+
+```
+{
+  "rules": [
+    {
+      "id": "light_torch",          
+      "match": { "item": { "tag": "ignition_source" }, "target": { "id": "torch" } },
+      "requires": [
+        { "type": "has_item", "itemId": "torch", "failMessage": "The player is not holding the torch." },
+        { "type": "item_state", "itemId": "torch", "key": "lit", "value": false, "failMessage": "The torch is already lit." }
+      ],
+      "effects": [{ "type": "set_item_state", "itemId": "torch", "key": "lit", "value": true }],
+      "message": "The oil-soaked rags catch and the torch burns steadily."
+    }
+  ]
+}
+```
+
+</details>
+
 <hr>
 
 ### Found Issues and Learnings
