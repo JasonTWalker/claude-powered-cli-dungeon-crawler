@@ -48,7 +48,64 @@ export const RoomsFileSchema = z.object({
   }).strict();
 
 
+// match a thing by id OR tag
+// e.g. "torch" = id, "ignition_source" = tag
+const MatcherSchema = z.union([
+    z.object({ id: IdSchema }).strict(),
+    z.object({ tag: TagSchema }).strict()
+]);
+
+// ensure the failure message has at least one character
+// this is how Claude will understand a requirement failure from a ToolOutcome
+// so be somewhat descriptive for the narrator
+const FailMessage = z.string().min(1); 
+
+
+export const RequirementSchema = z.discriminatedUnion ("type", [            // as with { type: "has_item "} | { type: "has_tag "} in TypeScript
+    z.object({ type: z.literal("has_item"), itemId: IdSchema, failMessage: FailMessage }).strict(),
+    z.object({ type: z.literal("has_tag"), tag: TagSchema, failMessage: FailMessage }).strict(),
+    z.object({ 
+        type: z.literal("item_state"), itemId: IdSchema, key: TagSchema, value: z.boolean(), failMessage: FailMessage 
+    }).strict(),
+    z.object({
+        // gate must be locked or cobweb must be gone
+        type: z.literal("fixture_affordance"), fixtureId: IdSchema, affordance: TagSchema, present: z.boolean(), failMessage: FailMessage,
+    }).strict(),
+]);   
+
+
+// the outcome of a successful rule application
+// e.g. light torch requirements successful, set_item_state "lit" of "torch" to true
+export const EffectSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("set_item_state"), itemId: IdSchema, key: TagSchema, value: z.boolean() }).strict(),
+  z.object({ type: z.literal("set_flag"), flag: TagSchema, value: z.boolean() }).strict(),
+  z.object({ type: z.literal("add_affordance"), fixtureId: IdSchema, affordance: TagSchema }).strict(),
+  z.object({ type: z.literal("remove_affordance"), fixtureId: IdSchema, affordance: TagSchema }).strict(),
+]);
+
+
+// how each rule in the rules table is defined
+// 
+export const RuleSchema = z
+  .object({
+    id: IdSchema,                                                                               // "light_torch_rule"
+    match: z.object({ item: MatcherSchema, target: MatcherSchema }).strict(),                   // id: "torch", tag: "ignition_source"
+    requires: z.array(RequirementSchema),                                                       // Requires { "has_item": "torch"}, { "has_tag": "ignition_source"}
+    effects: z.array(EffectSchema).min(1),                                                      // Effects { "set_item_state", "torch", "lit": true}
+    message: z.string().min(1).optional(), // a fact for Claude to narrate on success           // message: "The torch blazes into flame."
+  })
+  .strict();
+
+
+// to validate the rules.json file at compile time or with "npm run typecheck"
+export const RulesFileSchema = z.object({ rules: z.array(RuleSchema) }).strict();
+
 export type Direction = z.infer<typeof DirectionSchema>;
 export type Item = z.infer<typeof ItemSchema>;
 export type Room = z.infer<typeof RoomSchema>;
+export type Fixture = z.infer<typeof FixturesSchema>
+export type Matcher = z.infer<typeof MatcherSchema>;
+export type Requirement = z.infer<typeof RequirementSchema>;
+export type Effect = z.infer<typeof EffectSchema>;
+export type Rule = z.infer<typeof RuleSchema>;
 

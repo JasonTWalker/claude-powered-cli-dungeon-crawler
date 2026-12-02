@@ -29,9 +29,35 @@ export function validRooms(): any {
   };
 }
 
-export function testWorld(): World {
-  return buildWorld(validItems(), validRooms());
+export function validRules(): any {
+  return {
+    rules: [
+      {
+        id: "light_torch",
+        match: { item: { tag: "ignition_source" }, target: { id: "torch" } },
+        requires: [
+          { type: "has_item", itemId: "torch", failMessage: "No torch." },
+          { type: "item_state", itemId: "torch", key: "lit", value: false, failMessage: "Already lit." },
+        ],
+        effects: [{ type: "set_item_state", itemId: "torch", key: "lit", value: true }],
+        message: "The torch catches.",
+      },
+      {
+        id: "pry_gate",
+        match: { item: { id: "torch" }, target: { id: "gate" } },
+        requires: [
+          { type: "fixture_affordance", fixtureId: "gate", affordance: "locked", present: true, failMessage: "Already open." },
+        ],
+        effects: [
+          { type: "remove_affordance", fixtureId: "gate", affordance: "locked" },
+          { type: "set_flag", flag: "gate_open", value: true },
+        ],
+      },
+    ],
+  };
 }
+
+
 
 export function newGame(maxSlots?: number): { world: World; state: GameState } {
   const world = testWorld();
@@ -45,4 +71,7 @@ export function carrying(...ids: string[]) {
   }
   game.state.player.inventory.push(...ids);
   return game;
+}
+export function testWorld(): World {
+  return buildWorld(validItems(), validRooms(), validRules());
 }

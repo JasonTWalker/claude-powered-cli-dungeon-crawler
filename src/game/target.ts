@@ -1,0 +1,51 @@
+// Given a target_id from Claude - can the player reach it?
+// target_id can be:
+// carried item, an item on the floor of the player's current room, a fixture in the player's current room, out of reach, or unknown (no matching ID)
+
+import type { World } from "./world.js";
+import { findItem, fixtureAffordances, type GameState } from "./state.js";
+
+export type Target =
+    | { kind: "item"; id: string; carried: boolean}
+    | { kind: "fixture"; id: string; roomId: string};
+
+
+
+// failure reason provided to determine error category
+export type TargetLookup =
+    | { found: true; target: Target}
+    | { found: false; reason: "unknown" | "out_of_reach" };
+
+
+
+export function resolveTarget(world: World, state: GameState, id: string): TargetLookup {
+  const here = state.player.roomId;
+
+  if (Object.hasOwn(world.items, id)) {
+    const location = findItem(state, id);
+    if (location?.where === "inventory") {
+      return { found: true, target: { kind: "item", id, carried: true } };
+    }
+    if (location?.where === "room" && location.roomId === here) {
+      return { found: true, target: { kind: "item", id, carried: false } };
+    }
+    return { found: false, reason: "out_of_reach" };
+  }
+
+  if (Object.hasOwn(world.fixtures, id)) {
+    const { roomId } = world.fixtures[id]!;
+    return roomId === here
+      ? { found: true, target: { kind: "fixture", id, roomId } }
+      : { found: false, reason: "out_of_reach" };
+  }
+
+  return { found: false, reason: "unknown" };
+}
+
+// The labels a rule's { tag } matcher is compared against:
+// an item's fixed tags, or a fixture's CURRENT affordances.
+export function tagsOf(world: World, state: GameState, target: Target): string[] {
+  return target.kind === "item"
+    ? world.items[target.id]!.tags
+    : fixtureAffordances(world, state, target.id);
+}

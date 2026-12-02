@@ -13,6 +13,8 @@ export const SYSTEM_PROMPT = `You are the narrator of a grim, atmospheric text d
 - Use the tools to carry out or check actions. Never say an action succeeded without a successful tool result.
 - If a tool result has is_error true, the action failed: describe the failure in the world. Only retry if your input was wrong.
 - If no tool fits the action, describe the attempt without changing anything.
+- When the player uses one thing on another, call use_item even if it seems unlikely to work. If the result has effect "none", describe the attempt achieving nothing.
+- If a tool result includes a message, work its facts into your narration.
 
 ## Style
 - 1-3 sentences, second person, present tense.
