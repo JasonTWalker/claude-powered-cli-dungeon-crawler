@@ -1,11 +1,9 @@
 import { z } from "zod";
 import type { World } from "../../game/world.js";
 import type { GameState } from "../../game/state.js";
-import { resolveTarget, nameOf } from "../../game/target.js";
 import { findRule } from "../../game/rules.js";
-import { checkRequirements } from "../../game/requirements.js";
-import { applyEffects } from "../../game/effects.js";
-import { defineTool, fail, ok, type ToolOutcome } from "../types.js";
+import { defineTool, fail, type ToolOutcome } from "../types.js";
+import { requireTarget, runRule } from "../shared.js";
 
 export const UseItemInputSchema = z.object({ item_id: z.string(), target_id: z.string() }).strict();
 export type UseItemInput = z.infer<typeof UseItemInputSchema>;
@@ -22,34 +20,14 @@ export function useItem(world: World, state: GameState, { item_id, target_id }: 
   }
 
   // ── 2. The target: must exist, and be within reach ──
-  const lookup = resolveTarget(world, state, target_id);
-  if (!lookup.found) {
-    return lookup.reason === "unknown"
-      ? fail("UNKNOWN_TARGET", `Nothing with id "${target_id}" exists.`)
-      : fail("NOT_HERE", `${nameOf(world, target_id)} is not within reach.`);
-  }
-  const target = lookup.target;
-  const targetName = nameOf(world, target.id);
+  const reached = requireTarget(world, state, target_id);
+  if ("failure" in reached) return reached.failure;
+  const { target } = reached;
 
-  // ── 3. Which rule is this about? ──
+  
+  // 3–5. Find the rule, check it, apply it
   const rule = findRule(world, state, item_id, target);
-  if (!rule) {
-    return ok({ effect: "none", item: item.name, target: targetName });
-  }
-
-  // ── 4. Can it happen now? (check) ──
-  const failed = checkRequirements(world, state, rule.requires);
-  if (failed) return failed;
-
-  // ── 5. Make it happen (change) ──
-  const changes = applyEffects(world, state, rule.effects);
-  return ok({
-    rule: rule.id,
-    item: item.name,
-    target: targetName,
-    ...(rule.message ? { message: rule.message } : {}),
-    changes,
-  });
+  return runRule(world, state, rule, { item: item.name, target: nameOf(world, target.id) });
 }
 
 export const useItemTool = defineTool({
