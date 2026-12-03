@@ -6,7 +6,7 @@ import { fail, type AnyGameTool, type ToolOutcome } from "./types.js";
 import { pickUpTool } from "./inventory/pickUp.js";
 import { dropTool } from "./inventory/drop.js";
 import { checkInventoryTool } from "./inventory/checkInventory.js";
-import { examineItemTool } from "./inventory/examineItem.js";
+import { examineTool } from "./inventory/examine.js";
 import { lightTorchTool } from "./actions/lightTorch.js";
 import { useItemTool } from "./actions/useItem.js";
 
@@ -51,4 +51,4 @@ export function createRegistry(tools: AnyGameTool[]): Registry {
 }
 
 // export the registry for the game
-export const registry = createRegistry([checkInventoryTool, examineItemTool, pickUpTool, dropTool, useItemTool]);
+export const registry = createRegistry([checkInventoryTool, examineTool, pickUpTool, dropTool, useItemTool]);

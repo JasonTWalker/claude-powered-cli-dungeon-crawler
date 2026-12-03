@@ -1,9 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { pickUp } from "../src/tools/inventory/pickUp.js";
 import { drop } from "../src/tools/inventory/drop.js";
-import { examineItem } from "../src/tools/inventory/examineItem.js";
+import { examine } from "../src/tools/inventory/examine.js";
 import { checkInventory } from "../src/tools/inventory/checkInventory.js"
-import { newGame } from "./fixtures.js";
+import { newGame, carrying } from "./fixtures.js";
+import { useItem } from "../src/tools/actions/useItem.js";
 
 describe("pickUp", () => {
   it("moves an item from the current room to the inventory", () => {
@@ -103,33 +104,61 @@ describe("checkInventory", () => {
   });
 });
 
-describe("examineItem", () => {
+describe("examine: items", () => {
   it("examines an item on the floor here", () => {
     const { world, state } = newGame();
-    const outcome = examineItem(world, state, { item_id: "torch" });
-    expect(outcome).toMatchObject({
+    expect(examine(world, state, { target_id: "torch" })).toMatchObject({
       ok: true,
-      data: { id: "torch", description: "A torch.", state: { lit: false }, carried: false },
+      data: { kind: "item", id: "torch", description: "A torch.", state: { lit: false }, carried: false },
     });
   });
 
   it("examines a carried item", () => {
-    const { world, state } = newGame();
-    pickUp(world, state, { item_id: "torch" });
-    const outcome = examineItem(world, state, { item_id: "torch" });
-    expect(outcome).toMatchObject({ ok: true, data: { carried: true } });
+    const { world, state } = carrying("torch");
+    expect(examine(world, state, { target_id: "torch" })).toMatchObject({ data: { carried: true } });
   });
 
-  it("reflects current item state, not the starting state", () => {
+  it("reflects current item state", () => {
     const { world, state } = newGame();
     state.itemStates.torch!.lit = true;
-    const outcome = examineItem(world, state, { item_id: "torch" });
-    expect(outcome).toMatchObject({ ok: true, data: { state: { lit: true } } });
+    expect(examine(world, state, { target_id: "torch" })).toMatchObject({ data: { state: { lit: true } } });
   });
 
   it("rejects an item in another room", () => {
     const { world, state } = newGame();
-    const outcome = examineItem(world, state, { item_id: "lighter" });
-    expect(outcome).toMatchObject({ ok: false, code: "NOT_HERE" });
+    expect(examine(world, state, { target_id: "lighter" })).toMatchObject({ code: "NOT_HERE" });
+  });
+});
+
+describe("examine: fixtures", () => {
+  it("examines a fixture in this room", () => {
+    const { world, state } = newGame();
+    expect(examine(world, state, { target_id: "gate" })).toEqual({
+      ok: true,
+      data: { kind: "fixture", id: "gate", name: "Gate", description: "A gate.", affordances: ["locked"] },
+    });
+  });
+
+  it("shows affordances as they are now, after a rule changes them", () => {
+    const { world, state } = carrying("torch");
+    useItem(world, state, { item_id: "torch", target_id: "gate" }); // pry_gate removes "locked"
+    expect(examine(world, state, { target_id: "gate" })).toMatchObject({ data: { affordances: [] } });
+  });
+
+  it("rejects a fixture in another room", () => {
+    const { world, state } = newGame();
+    state.player.roomId = "store";
+    expect(examine(world, state, { target_id: "gate" })).toMatchObject({
+      code: "NOT_HERE", message: "Gate is not within reach.",
+    });
+  });
+});
+
+describe("examine: unknown", () => {
+  it("rejects an id that doesn't exist", () => {
+    const { world, state } = newGame();
+    expect(examine(world, state, { target_id: "sword" })).toMatchObject({
+      code: "UNKNOWN_TARGET", category: "invalid_input",
+    });
   });
 });

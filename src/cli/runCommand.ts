@@ -5,7 +5,7 @@ import { pickUp } from "../tools/inventory/pickUp.js";
 import { drop } from "../tools/inventory/drop.js";
 import { checkInventory } from "../tools/inventory/checkInventory.js";
 import { resolveItemId, type Command } from "./parser.js";
-import { examineItem } from "../tools/inventory/examineItem.js";
+import { examine } from "../tools/inventory/examine.js";
 import { describeRoom } from "./describeRoom.js";
 
 const HELP = [
@@ -37,7 +37,7 @@ export function runCommand(world: World, state: GameState, command: Command): st
     case "drop":
       return show(drop(world, state, { item_id: resolveItemId(world, command.noun) }));
     case "examine":
-      return show(examineItem(world, state, { item_id: resolveItemId(world, command.noun) }));
+      return show(examine(world, state, { target_id: resolveItemId(world, command.noun) }));
     case "quit":
       return "";
   }

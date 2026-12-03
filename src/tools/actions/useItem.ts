@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { World } from "../../game/world.js";
 import type { GameState } from "../../game/state.js";
-import { resolveTarget } from "../../game/target.js";
+import { resolveTarget, nameOf } from "../../game/target.js";
 import { findRule } from "../../game/rules.js";
 import { checkRequirements } from "../../game/requirements.js";
 import { applyEffects } from "../../game/effects.js";
@@ -10,10 +10,6 @@ import { defineTool, fail, ok, type ToolOutcome } from "../types.js";
 export const UseItemInputSchema = z.object({ item_id: z.string(), target_id: z.string() }).strict();
 export type UseItemInput = z.infer<typeof UseItemInputSchema>;
 
-// Display name of an item or fixture. Only call with an id that is known to exist.
-function nameOf(world: World, id: string): string {
-  return Object.hasOwn(world.items, id) ? world.items[id]!.name : world.fixtures[id]!.fixture.name;
-}
 
 export function useItem(world: World, state: GameState, { item_id, target_id }: UseItemInput): ToolOutcome {
   // ── 1. The item: must exist, and be carried ──

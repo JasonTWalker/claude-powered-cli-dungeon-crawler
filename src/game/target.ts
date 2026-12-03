@@ -16,6 +16,11 @@ export type TargetLookup =
     | { found: true; target: Target}
     | { found: false; reason: "unknown" | "out_of_reach" };
 
+// Display name of an item or fixture. Only call with an id that is known to exist.
+export function nameOf(world: World, id: string): string {
+  return Object.hasOwn(world.items, id) ? world.items[id]!.name : world.fixtures[id]!.fixture.name;
+}
+
 
 
 export function resolveTarget(world: World, state: GameState, id: string): TargetLookup {
