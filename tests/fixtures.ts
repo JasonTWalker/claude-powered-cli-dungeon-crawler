@@ -53,6 +53,15 @@ export function validRules(): any {
           { type: "set_flag", flag: "gate_open", value: true },
         ],
       },
+      {
+        id: "push_gate",
+        match: { action: "push", target: { id: "gate" } },
+        requires: [
+          { type: "fixture_affordance", fixtureId: "gate", affordance: "locked", present: false, failMessage: "Locked." },
+        ],
+        effects: [{ type: "set_flag", flag: "gate_open", value: true }],
+        message: "The gate swings open.",
+      },
     ],
   };
 }
