@@ -81,6 +81,26 @@ export function carrying(...ids: string[]) {
   game.state.player.inventory.push(...ids);
   return game;
 }
+// A hidden item plus the rule that reveals it. Kept OUT of validItems()/validRules(),
+// because a hidden item is only valid alongside a rule that places it.
+export function hiddenCoin(): any {
+  return { id: "coin", name: "Coin", description: "A coin.", tags: [] };
+}
+
+export function revealCoinRule(): any {
+  return {
+    id: "search_gate",
+    match: { action: "search", target: { id: "gate" } },
+    requires: [],
+    effects: [{ type: "place_item", itemId: "coin", roomId: "entrance" }],
+    message: "Something glints between the bars.",
+  };
+}
+
 export function testWorld(): World {
-  return buildWorld(validItems(), validRooms(), validRules());
+  const items = validItems();
+  items.items.push(hiddenCoin());
+  const rules = validRules();
+  rules.rules.push(revealCoinRule());
+  return buildWorld(items, validRooms(), rules);
 }
