@@ -131,3 +131,16 @@ describe("rules: tags and affordances", () => {
     expect(() => build(rules)).not.toThrow();
   });
 });
+describe("rules: action matches", () => {
+  it("rejects a match with both an item and an action", () => {
+    const rules = validRules();
+    rules.rules[2].match.item = { id: "torch" };
+    expect(() => build(rules)).toThrow(WorldError);
+  });
+
+  it("rejects an action not in the list", () => {
+    const rules = validRules();
+    rules.rules[2].match.action = "lick";
+    expect(() => build(rules)).toThrow(WorldError);
+  });
+});
