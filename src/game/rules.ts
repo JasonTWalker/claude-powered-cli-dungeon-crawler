@@ -13,7 +13,7 @@ function matches(matcher: Matcher, id: string, tags: string[]): boolean {
 
 // keep interact/use rules separate - item rules never match interacts
 function matchesMeans(world: World, rule: Rule, means: Means): boolean {
-  if ("action" in means) return "action" in rule.match && rule.match.action === means.action;
+  if ("action" in means) return "action" in rule.match && rule.match.action.includes(means.action);
   return "item" in rule.match && matches(rule.match.item, means.item, world.items[means.item]!.tags);
 }
 
