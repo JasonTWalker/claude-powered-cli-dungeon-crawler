@@ -26,17 +26,17 @@ function targetOf(world: World, state: GameState, id: string) {
 describe("findRule", () => {
   it("matches by item tag and target id", () => {
     const { world, state } = setup(validRules().rules);
-    expect(findRule(world, state, "lighter", targetOf(world, state, "torch"))?.id).toBe("light_torch");
+    expect(findRule(world, state, { item: "lighter" }, targetOf(world, state, "torch"))?.id).toBe("light_torch");
   });
 
   it("matches a fixture target by id", () => {
     const { world, state } = setup(validRules().rules);
-    expect(findRule(world, state, "torch", targetOf(world, state, "gate"))?.id).toBe("pry_gate");
+    expect(findRule(world, state, { item: "torch" }, targetOf(world, state, "gate"))?.id).toBe("pry_gate");
   });
 
   it("returns null when no rule applies", () => {
     const { world, state } = setup(validRules().rules);
-    expect(findRule(world, state, "lighter", targetOf(world, state, "gate"))).toBeNull();
+    expect(findRule(world, state, { item: "lighter" }, targetOf(world, state, "gate"))).toBeNull();
   });
 
   it("prefers an id match over a tag match, regardless of order", () => {
@@ -44,7 +44,7 @@ describe("findRule", () => {
       rule("general", { tag: "ignition_source" }, { id: "torch" }),   // score 1, first
       rule("specific", { id: "lighter" }, { id: "torch" }),           // score 2, second
     ]);
-    expect(findRule(world, state, "lighter", targetOf(world, state, "torch"))?.id).toBe("specific");
+    expect(findRule(world, state, { item: "lighter" }, targetOf(world, state, "torch"))?.id).toBe("specific");
   });
 
   it("breaks ties by file order", () => {
@@ -52,25 +52,25 @@ describe("findRule", () => {
     const b = rule("tag_target", { id: "lighter" }, { tag: "light_source" }); // score 1
 
     let { world, state } = setup([a, b]);
-    expect(findRule(world, state, "lighter", targetOf(world, state, "torch"))?.id).toBe("tag_item");
+    expect(findRule(world, state, { item: "lighter" }, targetOf(world, state, "torch"))?.id).toBe("tag_item");
 
     ({ world, state } = setup([b, a]));
-    expect(findRule(world, state, "lighter", targetOf(world, state, "torch"))?.id).toBe("tag_target");
+    expect(findRule(world, state, { item: "lighter" }, targetOf(world, state, "torch"))?.id).toBe("tag_target");
   });
 
   it("matches a fixture affordance only while it is present", () => {
     const { world, state } = setup([rule("hit_locked_thing", { id: "torch" }, { tag: "locked" })]);
     const gate = targetOf(world, state, "gate");
 
-    expect(findRule(world, state, "torch", gate)?.id).toBe("hit_locked_thing");
+    expect(findRule(world, state, { item: "torch" }, gate)?.id).toBe("hit_locked_thing");
 
     state.rooms.entrance!.fixtures.gate = []; // unlock it
-    expect(findRule(world, state, "torch", gate)).toBeNull();
+    expect(findRule(world, state, { item: "torch" }, gate)).toBeNull();
   });
 
   it("ignores requirements: matching is not the same as succeeding", () => {
     const { world, state } = setup(validRules().rules);
     state.itemStates.torch!.lit = true; // light_torch's requirements would now fail
-    expect(findRule(world, state, "lighter", targetOf(world, state, "torch"))?.id).toBe("light_torch");
+    expect(findRule(world, state, { item: "lighter" }, targetOf(world, state, "torch"))?.id).toBe("light_torch");
   });
 });
