@@ -4,6 +4,7 @@ import type { GameState } from "../../game/state.js";
 import { findRule } from "../../game/rules.js";
 import { defineTool, fail, type ToolOutcome } from "../types.js";
 import { requireTarget, runRule } from "../shared.js";
+import { nameOf } from "../../game/target.js";
 
 export const UseItemInputSchema = z.object({ item_id: z.string(), target_id: z.string() }).strict();
 export type UseItemInput = z.infer<typeof UseItemInputSchema>;
@@ -26,7 +27,7 @@ export function useItem(world: World, state: GameState, { item_id, target_id }: 
 
   
   // 3–5. Find the rule, check it, apply it
-  const rule = findRule(world, state, item_id, target);
+  const rule = findRule(world, state, { item: item_id }, target);
   return runRule(world, state, rule, { item: item.name, target: nameOf(world, target.id) });
 }
 
