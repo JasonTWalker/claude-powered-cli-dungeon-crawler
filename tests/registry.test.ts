@@ -65,3 +65,10 @@ describe("dispatch", () => {
     expect(() => createRegistry([fake, fake])).toThrow(/Duplicate tool name/);
   });
 });
+// ensure defined zod ENUM is enforced
+it("rejects an action outside the list", () => {
+    const { world, state } = newGame();
+    expect(registry.dispatch(world, state, "interact", { action: "lick", target_id: "gate" })).toMatchObject({
+      code: "INVALID_INPUT",
+    });
+  });
