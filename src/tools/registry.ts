@@ -7,7 +7,6 @@ import { pickUpTool } from "./inventory/pickUp.js";
 import { dropTool } from "./inventory/drop.js";
 import { checkInventoryTool } from "./inventory/checkInventory.js";
 import { examineTool } from "./inventory/examine.js";
-import { lightTorchTool } from "./actions/lightTorch.js";
 import { useItemTool } from "./actions/useItem.js";
 import { interactTool } from "./actions/interact.js";
 
