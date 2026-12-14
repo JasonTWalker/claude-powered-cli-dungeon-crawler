@@ -1,6 +1,7 @@
 import type { World } from "./world.js";
 import type { GameState } from "./state.js";
 import type { Effect } from "./schemas.js";
+import { findItem } from "./state.js";
 
 // Apply one effect. Returns a perceivable description of the change, or null if it's internal.
 // The ! assertions are safe: every id here was checked by buildWorld at load time.
@@ -30,6 +31,13 @@ function applyEffect(world: World, state: GameState, effect: Effect): string | n
       if (!current.includes(effect.affordance)) return null; // already gone: nothing changed
       fixtures[effect.fixtureId] = current.filter((a) => a !== effect.affordance);
       return `${world.fixtures[effect.fixtureId]!.fixture.name} is no longer ${effect.affordance}`;
+    }
+
+    case "place_item": {
+      if (findItem(state, effect.itemId)) return null; // already somewhere: nothing changes
+      const room = state.rooms[effect.roomId]!;
+      room.items = [...room.items, effect.itemId];
+      return `${world.items[effect.itemId]!.name} is now on the floor of ${world.rooms[effect.roomId]!.name}`;
     }
   }
 }
