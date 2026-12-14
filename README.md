@@ -1323,6 +1323,7 @@ Consider lighting a torch - the player needs 3 things.
 - The torch itself (has_item)
 - A way to light it, such as a lighter or a flint and steel (has_tag)
 - For the torch to already be unlit   (item_state)
+We consider this an ItemMatch Requirement. We also have an "action" requirement for if something is to be interacted with without an item, such as pulling or pushing on a door. 
 
 This is defined in a custom data type requirements:
 ```
@@ -1354,6 +1355,11 @@ export const RequirementSchema = z.discriminatedUnion ("type", [            // a
 ]);   
 ```
 
+Defining our 'Action' ENUM:
+```
+export const ActionSchema = z.enum(["push", "pull", "open", "close", "turn", "climb", "search", "break"]);
+```
+
 </details>
 
 #### Defining Rules
@@ -1379,7 +1385,7 @@ export const EffectSchema = z.discriminatedUnion("type", [
 export const RuleSchema = z
   .object({
     id: IdSchema,                                                                               // "light_torch_rule"
-    match: z.object({ item: MatcherSchema, target: MatcherSchema }).strict(),                   // id: "torch", tag: "ignition_source"
+    match: z.union([ItemMatchSchema, ActionMatchSchema]),                   // id: "torch", tag: "ignition_source"
     requires: z.array(RequirementSchema),                                                       // Requires { "has_item": "torch"}, { "has_tag": "ignition_source"}
     effects: z.array(EffectSchema).min(1),                                                      // Effects { "set_item_state", "torch", "lit": true}
     message: z.string().min(1).optional(), // a fact for Claude to narrate on success           // message: "The torch blazes into flame."
