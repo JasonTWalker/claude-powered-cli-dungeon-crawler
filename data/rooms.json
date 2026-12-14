@@ -4,18 +4,51 @@
     {
       "id": "entrance",
       "name": "Crumbling Entrance",
-      "description": "Moss-covered steps lead down into the dark.",
+      "description": "Moss-slick steps end in a low stone chamber. Cold air seeps through an iron gate set into the north wall.",
       "dark": false,
-      "exits": {},
-      "items": ["torch", "lighter", "bread"],
+      "exits": { "north": { "to": "great_hall", "requiresFlag": "gate_open" } },
+      "items": ["torch", "stale_bread"],
       "fixtures": [
         {
           "id": "iron_gate",
           "name": "Iron Gate",
-          "description": "Rusted shut, with a heavy padlock.",
+          "description": "Thick bars orange with rust, held shut by a heavy padlock.",
           "affordances": ["locked"]
+        },
+        {
+          "id": "stone_niche",
+          "name": "Stone Niche",
+          "description": "A hollow in the wall, sealed by a thin slab of stone with a finger-hold worn into it.",
+          "affordances": ["closed"]
+        },
+        {
+          "id": "cobweb",
+          "name": "Thick Cobweb",
+          "description": "A grey sheet of web stretched across the far corner, heavy with dust. Something lumpy lies beneath it.",
+          "affordances": ["blocking"]
+        },
+        {
+          "id": "rag_pile",
+          "name": "Pile of Rags",
+          "description": "Rotten cloth heaped in the corner, as if someone once slept here.",
+          "affordances": []
+        },
+        {
+          "id": "faded_mural",
+          "name": "Faded Mural",
+          "description": "Figures in robes carry torches down a long stair. Most of their faces have flaked away.",
+          "affordances": []
         }
       ]
+    },
+    {
+      "id": "great_hall",
+      "name": "Great Hall",
+      "description": "Placeholder: the room beyond the gate. Reachable once move exists in Milestone 3.",
+      "dark": true,
+      "exits": { "south": { "to": "entrance" } },
+      "items": [],
+      "fixtures": []
     }
   ]
 }
