@@ -104,3 +104,12 @@ describe("findRule: actions", () => {
     expect(findRule(world, state, { action: "push" }, targetOf(world, state, "gate"))?.id).toBe("push_this_gate");
   });
 });
+
+it("matches any action in a rule's list, and no others", () => {
+    const { world, state } = setup([actionRule("open_it", ["push", "pull", "open"] as any, { id: "gate" })]);
+    const gate = targetOf(world, state, "gate");
+    for (const verb of ["push", "pull", "open"] as const) {
+      expect(findRule(world, state, { action: verb }, gate)?.id).toBe("open_it");
+    }
+    expect(findRule(world, state, { action: "climb" }, gate)).toBeNull();
+  });
