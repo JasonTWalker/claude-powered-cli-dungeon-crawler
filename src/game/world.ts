@@ -68,11 +68,8 @@ function checkRuleReferences(rules: Rule[], items: World["items"], rooms: World[
   const itemTags = new Set(Object.values(items).flatMap((item) => item.tags));
 
 
-  // separate hidden items and placed items into different buckets
-  const startsPlaced = new Set(Object.values(rooms).flatMap((room) => room.items));
-  const placedByRule = new Set<string>();
-
-    // A fixture's possible affordances = its starting ones + any a rule can add.
+  
+  // A fixture's possible affordances = its starting ones + any a rule can add.
   const fixtureAffordances = new Map<string, Set<string>>();
   for (const [id, { fixture }] of Object.entries(fixtures)) {
     fixtureAffordances.set(id, new Set(fixture.affordances));
@@ -83,6 +80,10 @@ function checkRuleReferences(rules: Rule[], items: World["items"], rooms: World[
     }
   }
   const anyAffordance = new Set([...fixtureAffordances.values()].flatMap((set) => [...set]));
+  
+  // separate hidden items and placed items into different buckets
+  const startsPlaced = new Set(Object.values(rooms).flatMap((room) => room.items));
+  const placedByRule = new Set<string>();
 
   for (const rule of rules) {
     const where = (part: string) => `Rule "${rule.id}" ${part}`;
@@ -106,12 +107,6 @@ function checkRuleReferences(rules: Rule[], items: World["items"], rooms: World[
       }
     };
 
-      // Every item must be reachable: either it starts in a room, or some rule places it.
-    for (const id of Object.keys(items)) {
-      if (!startsPlaced.has(id) && !placedByRule.has(id)) {
-        throw new WorldError(`Item "${id}" starts nowhere, and no rule places it`);
-      }
-    }
 
 
     const { target } = rule.match;
@@ -158,6 +153,14 @@ function checkRuleReferences(rules: Rule[], items: World["items"], rooms: World[
           placedByRule.add(effect.itemId);
           break;
       }
+    }
+  }
+
+        // Every item must be reachable: either it starts in a room, or some rule places it.
+        // only knows what the rules place AFTER full validation of rules, so place after rule loop
+  for (const id of Object.keys(items)) {
+    if (!startsPlaced.has(id) && !placedByRule.has(id)) {
+      throw new WorldError(`Item "${id}" starts nowhere, and no rule places it`);
     }
   }
 }
