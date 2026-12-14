@@ -3,20 +3,26 @@
     {
       "id": "torch",
       "name": "Wooden Torch",
-      "description": "A stick wrapped in oil-soaked rags.",
-      "tags": ["light_source", "flammable"],
+      "description": "A stick wrapped in oil-soaked rags. It smells of old smoke.",
+      "tags": ["light_source"],
       "state": { "lit": false }
     },
     {
       "id": "lighter",
       "name": "Brass Lighter",
-      "description": "Dented, but it still sparks.",
+      "description": "Dented and green at the hinge, but the wheel still sparks.",
       "tags": ["ignition_source"]
     },
     {
-      "id": "bread",
+      "id": "rusty_key",
+      "name": "Rusty Key",
+      "description": "Heavy and orange with rust, its teeth worn almost smooth.",
+      "tags": ["key"]
+    },
+    {
+      "id": "stale_bread",
       "name": "Stale Bread",
-      "description": "Hard enough to knock on.",
+      "description": "A heel of bread hard enough to knock on. Someone left in a hurry.",
       "tags": ["food"]
     }
   ]

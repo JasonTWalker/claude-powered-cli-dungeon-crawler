@@ -59,7 +59,7 @@ function indexById<T extends { id: string }>(list: T[], label: string): Record<s
 }
 
 // validate every ID in a rule exists and is right kind
-function checkRuleReferences(rules: Rule[], items: World["items"], fixtures: World["fixtures"]): void {
+function checkRuleReferences(rules: Rule[], items: World["items"], rooms: World["rooms"], fixtures: World["fixtures"]): void {
   const isItem = (id: string) => Object.hasOwn(items, id);
   const isFixture = (id: string) => Object.hasOwn(fixtures, id);
   
@@ -67,7 +67,9 @@ function checkRuleReferences(rules: Rule[], items: World["items"], fixtures: Wor
   // Item tags never change, so the full set is known up front.
   const itemTags = new Set(Object.values(items).flatMap((item) => item.tags));
 
-    // A fixture's possible affordances = its starting ones + any a rule can add.
+
+  
+  // A fixture's possible affordances = its starting ones + any a rule can add.
   const fixtureAffordances = new Map<string, Set<string>>();
   for (const [id, { fixture }] of Object.entries(fixtures)) {
     fixtureAffordances.set(id, new Set(fixture.affordances));
@@ -78,6 +80,10 @@ function checkRuleReferences(rules: Rule[], items: World["items"], fixtures: Wor
     }
   }
   const anyAffordance = new Set([...fixtureAffordances.values()].flatMap((set) => [...set]));
+  
+  // separate hidden items and placed items into different buckets
+  const startsPlaced = new Set(Object.values(rooms).flatMap((room) => room.items));
+  const placedByRule = new Set<string>();
 
   for (const rule of rules) {
     const where = (part: string) => `Rule "${rule.id}" ${part}`;
@@ -100,6 +106,7 @@ function checkRuleReferences(rules: Rule[], items: World["items"], fixtures: Wor
         throw new WorldError(`${where(part)} uses affordance "${affordance}", which fixture "${fixtureId}" can never have`);
       }
     };
+
 
 
     const { target } = rule.match;
@@ -134,7 +141,26 @@ function checkRuleReferences(rules: Rule[], items: World["items"], fixtures: Wor
         case "add_affordance":     needFixture(effect.fixtureId, "effects"); break;
         case "remove_affordance":  needAffordance(effect.fixtureId, effect.affordance, "effects"); break;
         case "set_flag":           break;
+        // validate that hidden items are hidden
+        case "place_item":
+          needItem(effect.itemId, "effects");
+          if (!Object.hasOwn(rooms, effect.roomId)) {
+            throw new WorldError(`${where("effects")} places an item in unknown room "${effect.roomId}"`);
+          }
+          if (startsPlaced.has(effect.itemId)) {
+            throw new WorldError(`${where("effects")} places "${effect.itemId}", which already starts in a room`);
+          }
+          placedByRule.add(effect.itemId);
+          break;
       }
+    }
+  }
+
+        // Every item must be reachable: either it starts in a room, or some rule places it.
+        // only knows what the rules place AFTER full validation of rules, so place after rule loop
+  for (const id of Object.keys(items)) {
+    if (!startsPlaced.has(id) && !placedByRule.has(id)) {
+      throw new WorldError(`Item "${id}" starts nowhere, and no rule places it`);
     }
   }
 }
@@ -165,7 +191,7 @@ export function buildWorld(rawItems: unknown, rawRooms: unknown, rawRukles: unkn
     if (!rooms[roomsFile.start]) {
         throw new WorldError(`Start room "${roomsFile.start}" does not exist`);
     }
-    checkRuleReferences(rulesFile.rules, items, fixtures)
+    checkRuleReferences(rulesFile.rules, items, rooms, fixtures)
 
     // Enforce that each item can only exist in one room.
     // E.g. item with id "cellar_key" can't be both in the cellar and the hall.

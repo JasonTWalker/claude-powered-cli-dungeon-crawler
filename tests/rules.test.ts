@@ -144,3 +144,40 @@ describe("rules: action matches", () => {
     expect(() => build(rules)).toThrow(WorldError);
   });
 });
+
+import { hiddenCoin, revealCoinRule} from "./fixtures.js";
+
+// Items and rules WITH the hidden coin and the rule that reveals it.
+function withCoin() {
+  const items = validItems();
+  items.items.push(hiddenCoin());
+  const rules = validRules();
+  const reveal = revealCoinRule();
+  rules.rules.push(reveal);
+  return { items, rules, reveal };
+}
+
+describe("rules: place_item", () => {
+  it("accepts a hidden item that a rule places", () => {
+    const { items, rules } = withCoin();
+    expect(() => buildWorld(items, validRooms(), rules)).not.toThrow();
+  });
+
+  it("rejects placing an item that already starts in a room", () => {
+    const { items, rules, reveal } = withCoin();
+    reveal.effects[0].itemId = "torch";
+    expect(() => buildWorld(items, validRooms(), rules)).toThrow(/places "torch", which already starts in a room/);
+  });
+
+  it("rejects placing into an unknown room", () => {
+    const { items, rules, reveal } = withCoin();
+    reveal.effects[0].roomId = "attic";
+    expect(() => buildWorld(items, validRooms(), rules)).toThrow(/unknown room "attic"/);
+  });
+
+  it("rejects a hidden item that no rule places", () => {
+    const items = validItems();
+    items.items.push(hiddenCoin());
+    expect(() => buildWorld(items, validRooms(), validRules())).toThrow(/Item "coin" starts nowhere, and no rule places it/);
+  });
+});

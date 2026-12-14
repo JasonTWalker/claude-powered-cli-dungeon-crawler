@@ -28,6 +28,8 @@ export function resolveTarget(world: World, state: GameState, id: string): Targe
 
   if (Object.hasOwn(world.items, id)) {
     const location = findItem(state, id);
+    // don't spoil existence of hidden items to player
+    if (!location) return { found: false, reason: "unknown" }; // hidden: not placed anywhere yet
     if (location?.where === "inventory") {
       return { found: true, target: { kind: "item", id, carried: true } };
     }
