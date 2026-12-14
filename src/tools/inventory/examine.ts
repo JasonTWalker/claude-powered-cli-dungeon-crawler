@@ -1,23 +1,17 @@
 import type { World } from "../../game/world.js";
 import { fixtureAffordances, type GameState } from "../../game/state.js";
-import { defineTool, fail, ok, type ToolOutcome } from "../types.js";
+import { defineTool, ok, type ToolOutcome } from "../types.js";
 import { z } from "zod";
-import { resolveTarget, nameOf } from "../../game/target.js";
-
+import { requireTarget } from "../shared.js";
 export const ExamineInputSchema = z.object({ target_id: z.string() }).strict();
 export type ExamineInput = z.infer<typeof ExamineInputSchema>;
 
 
 // use examine to return details of either a fixture or an item that is available in gamestate
 export function examine(world: World, state: GameState, { target_id }: ExamineInput): ToolOutcome {
-    const lookup = resolveTarget(world, state, target_id);
-    if (!lookup.found) {
-        return lookup.reason === "unknown"
-      ? fail("UNKNOWN_TARGET", `Nothing with id "${target_id}" exists.`)
-      : fail("NOT_HERE", `${nameOf(world, target_id)} is not within reach.`);
-    }
-
-    const target = lookup.target;
+    const reached = requireTarget(world, state, target_id);
+    if ("failure" in reached) return reached.failure;
+    const { target } = reached;
       
     if (target.kind === "item") {
       const item = world.items[target.id]!;

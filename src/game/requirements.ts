@@ -23,7 +23,7 @@ function isMet(world: World, state: GameState, req: Requirement): boolean {
     case "item_state": 
       return (state.itemStates[req.itemId]?.[req.key] ?? false) === req.value;      // unset keys default to false 
     case "fixture_affordance":
-      return fixtureAffordances(world, state, req.fixtureId).includes(req.affordance)
+      return fixtureAffordances(world, state, req.fixtureId).includes(req.affordance) === req.present;
     }
 }
 

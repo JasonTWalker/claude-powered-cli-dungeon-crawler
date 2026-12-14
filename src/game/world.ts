@@ -102,10 +102,13 @@ function checkRuleReferences(rules: Rule[], items: World["items"], fixtures: Wor
     };
 
 
-    const { item, target } = rule.match;
-    if ("id" in item) needItem(item.id, "match.item");
-    if ("tag" in item && !itemTags.has(item.tag)) {
-      throw new WorldError(`${where("match.item")} uses tag "${item.tag}", which no item has`);
+    const { target } = rule.match;
+    if ("item" in rule.match) {
+      const { item } = rule.match;
+      if ("id" in item) needItem(item.id, "match.item");
+      if ("tag" in item && !itemTags.has(item.tag)) {
+        throw new WorldError(`${where("match.item")} uses tag "${item.tag}", which no item has`);
+      }
     }
     if ("id" in target && !isItem(target.id) && !isFixture(target.id)) {
       throw new WorldError(`${where("match.target")} refers to unknown item or fixture "${target.id}"`);

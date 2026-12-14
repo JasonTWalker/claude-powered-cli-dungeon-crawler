@@ -6,6 +6,8 @@ export const IdSchema = z.string().min(1).regex(SNAKE_CASE, 'ids must be lower s
 export const TagSchema = z.string().min(1).regex(SNAKE_CASE, 'tags must be lower snake_case');
 
 
+
+
 export const DirectionSchema = z.enum(["north", "south", "east", "west"]);
 
 export const ItemSchema = z.object({
@@ -84,12 +86,20 @@ export const EffectSchema = z.discriminatedUnion("type", [
 ]);
 
 
+
+
+
+export const ActionSchema = z.enum(["push", "pull", "open", "close", "turn", "climb", "search", "break"]);
+
+const ItemMatchSchema = z.object({ item: MatcherSchema, target: MatcherSchema }).strict();
+const ActionMatchSchema = z.object({ action: ActionSchema, target: MatcherSchema }).strict();
+
 // how each rule in the rules table is defined
 // 
 export const RuleSchema = z
   .object({
     id: IdSchema,                                                                               // "light_torch_rule"
-    match: z.object({ item: MatcherSchema, target: MatcherSchema }).strict(),                   // id: "torch", tag: "ignition_source"
+    match: z.union([ItemMatchSchema, ActionMatchSchema]),                   // id: "torch", tag: "ignition_source"
     requires: z.array(RequirementSchema),                                                       // Requires { "has_item": "torch"}, { "has_tag": "ignition_source"}
     effects: z.array(EffectSchema).min(1),                                                      // Effects { "set_item_state", "torch", "lit": true}
     message: z.string().min(1).optional(), // a fact for Claude to narrate on success           // message: "The torch blazes into flame."
@@ -108,4 +118,4 @@ export type Matcher = z.infer<typeof MatcherSchema>;
 export type Requirement = z.infer<typeof RequirementSchema>;
 export type Effect = z.infer<typeof EffectSchema>;
 export type Rule = z.infer<typeof RuleSchema>;
-
+export type Action = z.infer<typeof ActionSchema>;

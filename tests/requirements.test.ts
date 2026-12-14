@@ -55,3 +55,16 @@ describe("checkRequirements", () => {
     expect(checkRequirements(world, state, reqs)).toMatchObject({ message: "first" });
   });
 });
+it("fixture_affordance: checks both present: true and present: false", () => {
+    const { world, state } = newGame(); // gate starts ["locked"]
+    const mustBeLocked: Requirement = { type: "fixture_affordance", fixtureId: "gate", affordance: "locked", present: true, failMessage: "Not locked." };
+    const mustBeUnlocked: Requirement = { type: "fixture_affordance", fixtureId: "gate", affordance: "locked", present: false, failMessage: "Locked." };
+
+    expect(checkRequirements(world, state, [mustBeLocked])).toBeNull();
+    expect(checkRequirements(world, state, [mustBeUnlocked])).toMatchObject({ message: "Locked." });
+
+    state.rooms.entrance!.fixtures.gate = []; // unlock
+
+    expect(checkRequirements(world, state, [mustBeLocked])).toMatchObject({ message: "Not locked." });
+    expect(checkRequirements(world, state, [mustBeUnlocked])).toBeNull();
+});

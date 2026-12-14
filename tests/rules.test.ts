@@ -7,7 +7,7 @@ const build = (rules: unknown) => buildWorld(validItems(), validRooms(), rules);
 describe("rules: loading", () => {
   it("loads rules and indexes fixtures with their room", () => {
     const world = build(validRules());
-    expect(world.rules.map((r) => r.id)).toEqual(["light_torch", "pry_gate"]);
+    expect(world.rules.map((r) => r.id)).toEqual(["light_torch", "pry_gate", "push_gate"]);
     expect(world.fixtures.gate?.roomId).toBe("entrance");
   });
 
@@ -129,5 +129,18 @@ describe("rules: tags and affordances", () => {
       type: "fixture_affordance", fixtureId: "gate", affordance: "jammed", present: false, failMessage: "Jammed.",
     });
     expect(() => build(rules)).not.toThrow();
+  });
+});
+describe("rules: action matches", () => {
+  it("rejects a match with both an item and an action", () => {
+    const rules = validRules();
+    rules.rules[2].match.item = { id: "torch" };
+    expect(() => build(rules)).toThrow(WorldError);
+  });
+
+  it("rejects an action not in the list", () => {
+    const rules = validRules();
+    rules.rules[2].match.action = "lick";
+    expect(() => build(rules)).toThrow(WorldError);
   });
 });
