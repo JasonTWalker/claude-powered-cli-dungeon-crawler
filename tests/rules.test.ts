@@ -181,3 +181,30 @@ describe("rules: place_item", () => {
     expect(() => buildWorld(items, validRooms(), validRules())).toThrow(/Item "coin" starts nowhere, and no rule places it/);
   });
 });
+
+
+describe("rules: action lists", () => {
+  it("normalises a single action to a list", () => {
+    const world = build(validRules());
+    const push = world.rules.find((r) => r.id === "push_gate")!;
+    expect(push.match).toMatchObject({ action: ["push"] });
+  });
+
+  it("accepts a list of actions", () => {
+    const rules = validRules();
+    rules.rules[2].match.action = ["push", "pull", "open"];
+    expect(() => build(rules)).not.toThrow();
+  });
+
+  it("rejects an empty list", () => {
+    const rules = validRules();
+    rules.rules[2].match.action = [];
+    expect(() => build(rules)).toThrow(WorldError);
+  });
+
+  it("rejects a list containing an unknown action", () => {
+    const rules = validRules();
+    rules.rules[2].match.action = ["push", "lick"];
+    expect(() => build(rules)).toThrow(WorldError);
+  });
+});

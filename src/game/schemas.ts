@@ -92,8 +92,15 @@ export const EffectSchema = z.discriminatedUnion("type", [
 
 export const ActionSchema = z.enum(["push", "pull", "open", "close", "turn", "climb", "search", "break"]);
 
+// One action, or a list of actions that all trigger the same rule.
+// Either form is accepted in JSON; after parsing it's ALWAYS an array.
+const ActionsSchema = z
+  .union([ActionSchema, z.array(ActionSchema).min(1)])
+  .transform((value) => (Array.isArray(value) ? value : [value]));
+
+
 const ItemMatchSchema = z.object({ item: MatcherSchema, target: MatcherSchema }).strict();
-const ActionMatchSchema = z.object({ action: ActionSchema, target: MatcherSchema }).strict();
+const ActionMatchSchema = z.object({ action: ActionsSchema, target: MatcherSchema }).strict();
 
 // how each rule in the rules table is defined
 // 

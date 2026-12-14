@@ -2,7 +2,7 @@
   "rules": [
     {
       "id": "open_niche",
-      "match": { "action": "open", "target": { "id": "stone_niche" } },
+      "match": { "action": ["push", "pull", "open"], "target": { "id": "stone_niche" } },
       "requires": [
         { "type": "fixture_affordance", "fixtureId": "stone_niche", "affordance": "closed", "present": true,
           "failMessage": "The niche already stands open and empty." }
