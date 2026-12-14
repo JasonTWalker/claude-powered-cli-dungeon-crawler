@@ -9,6 +9,16 @@
       ],
       "effects": [{ "type": "set_item_state", "itemId": "torch", "key": "lit", "value": true }],
       "message": "The oil-soaked rags catch and the torch burns steadily."
+    },
+    {
+      "id": "push_gate",
+      "match": { "action": "push", "target": { "id": "iron_gate" } },
+      "requires": [
+        { "type": "fixture_affordance", "fixtureId": "iron_gate", "affordance": "locked", "present": false,
+          "failMessage": "The gate rattles but won't move. It's locked." }
+      ],
+      "effects": [{ "type": "set_flag", "flag": "gate_open", "value": true }],
+      "message": "The gate groans open on rusted hinges."
     }
   ]
 }
