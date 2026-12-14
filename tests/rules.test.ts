@@ -7,7 +7,7 @@ const build = (rules: unknown) => buildWorld(validItems(), validRooms(), rules);
 describe("rules: loading", () => {
   it("loads rules and indexes fixtures with their room", () => {
     const world = build(validRules());
-    expect(world.rules.map((r) => r.id)).toEqual(["light_torch", "pry_gate"]);
+    expect(world.rules.map((r) => r.id)).toEqual(["light_torch", "pry_gate", "push_gate"]);
     expect(world.fixtures.gate?.roomId).toBe("entrance");
   });
 
