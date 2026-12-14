@@ -74,3 +74,33 @@ describe("findRule", () => {
     expect(findRule(world, state, { item: "lighter" }, targetOf(world, state, "torch"))?.id).toBe("light_torch");
   });
 });
+function actionRule(id: string, action: string, target: object) {
+  return { id, match: { action, target }, requires: [], effects: [{ type: "set_flag", flag: "test", value: true }] };
+}
+
+describe("findRule: actions", () => {
+  it("matches an action rule by its verb only", () => {
+    const { world, state } = setup([actionRule("push_it", "push", { id: "gate" })]);
+    const gate = targetOf(world, state, "gate");
+    expect(findRule(world, state, { action: "push" }, gate)?.id).toBe("push_it");
+    expect(findRule(world, state, { action: "pull" }, gate)).toBeNull();
+  });
+
+  it("never mixes item rules and action rules", () => {
+    const { world, state } = setup([
+      rule("pry", { id: "torch" }, { id: "gate" }),
+      actionRule("push_it", "push", { id: "gate" }),
+    ]);
+    const gate = targetOf(world, state, "gate");
+    expect(findRule(world, state, { item: "torch" }, gate)?.id).toBe("pry");
+    expect(findRule(world, state, { action: "push" }, gate)?.id).toBe("push_it");
+  });
+
+  it("prefers an action on an exact target over an action on a tag", () => {
+    const { world, state } = setup([
+      actionRule("push_locked_things", "push", { tag: "locked" }), // score 1, first
+      actionRule("push_this_gate", "push", { id: "gate" }),        // score 2
+    ]);
+    expect(findRule(world, state, { action: "push" }, targetOf(world, state, "gate"))?.id).toBe("push_this_gate");
+  });
+});
