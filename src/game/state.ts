@@ -79,3 +79,10 @@ export function fixtureAffordances(world: World, state: GameState, fixtureId: st
   if (!entry) return[];
   return state.rooms[entry.roomId]?.fixtures[fixtureId] ?? [];
 }
+
+
+// True only for a flag that has been explicitly set to true
+// e.g. a door has been unlocked by the player using a key on it
+export function isFlagSet(state: GameState, flag: string): boolean {
+  return Object.hasOwn(state.flags, flag) && state.flags[flag] === true; // gamestate has a flag property, and the flag property is true
+}
