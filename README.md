@@ -1444,6 +1444,35 @@ BadRequestError: 400 {"type":"error","error":{"type":"invalid_request_error","me
 ```
 This will be rectified in the future by using the Claude SDK directly to support parallel tool usage, but this 400 BadRequestError is worth noting. 
 
+
+#### Overloading with Tools
+Firing off a request that contains many tools to call such as
+```
+Pick up the lighter, then pick up the torch and light it on fire. Use this to clear the cobwebs and then search the pile for the key and use it on the rusty door, open the door and move north.
+```
+Causes strange errors due to the 5 turn cap - during playtesting this happened:
+```
+> search the rags, use the key on the gate, open the gate, and move into the next room
+[round 1] stop_reason=tool_use
+  → interact {"action":"search","target_id":"rag_pile"}
+  ← OK {"rule":"search_rags","action":"search","target":"Pile of Rags","message":"Beneath the rotten cloth, your fingers close on cold iron: a rusty key.","changes":["Pile of Rags is now searched","Rusty Key is now on the floor of Crumbling Entrance"]}
+[round 2] stop_reason=tool_use
+  → pick_up {"item_id":"key"}
+  ← UNKNOWN_ITEM: No item with id "key" exists.
+[round 3] stop_reason=tool_use
+  → pick_up {"item_id":"rusty_key"}
+  ← OK {"picked_up":{"id":"rusty_key","name":"Rusty Key"},"slots_used":3,"max_slots":4}
+[round 4] stop_reason=tool_use
+  → use_item {"item_id":"rusty_key","target_id":"iron_gate"}
+  ← OK {"rule":"unlock_gate","item":"Rusty Key","target":"Iron Gate","message":"The key grinds in the lock, and the padlock falls away.","changes":["Iron Gate is no longer locked"]}
+[round 5] stop_reason=end_turn
+<br>thinking
+
+I'll open the gate now, then move north if it works.
+[5 round(s), 22925 in / 504 out]
+
+```
+It created it's own thinking block ? Then the next request was stop_reason=refusal - likely due to the angled brackets in the request are sent in each turn. This is a problem that should be rectified in the future, but is definitely an interesting case to consider for any publicly facing agentic loop with tool calls.
 </details>
 
 <hr>
