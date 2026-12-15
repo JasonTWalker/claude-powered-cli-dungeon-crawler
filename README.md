@@ -1377,6 +1377,7 @@ export const EffectSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("set_flag"), flag: TagSchema, value: z.boolean() }).strict(),
   z.object({ type: z.literal("add_affordance"), fixtureId: IdSchema, affordance: TagSchema }).strict(),
   z.object({ type: z.literal("remove_affordance"), fixtureId: IdSchema, affordance: TagSchema }).strict(),
+  z.object({ type: z.literal("place_item"), itemId: IdSchema, roomId: IdSchema }).strict(),
 ]);
 
 
