@@ -6,7 +6,7 @@
       "name": "Crumbling Entrance",
       "description": "Moss-slick steps end in a low stone chamber. Cold air seeps through an iron gate set into the north wall.",
       "dark": false,
-      "exits": { "north": { "to": "great_hall", "requiresFlag": "gate_open" } },
+      "exits": { "north": { "to": "great_hall", "requiresFlag": "gate_open", "blockedMessage": "The iron gate bars the way North." } },
       "items": ["torch", "stale_bread"],
       "fixtures": [
         {
@@ -44,7 +44,7 @@
     {
       "id": "great_hall",
       "name": "Great Hall",
-      "description": "Placeholder: the room beyond the gate. Reachable once move exists in Milestone 3.",
+      "description": "A vast chamber with a vaulted ceiling.",
       "dark": true,
       "exits": { "south": { "to": "entrance" } },
       "items": [],
