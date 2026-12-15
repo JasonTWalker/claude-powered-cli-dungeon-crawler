@@ -24,8 +24,12 @@ export const ItemsFileSchema = z.object({   // so invenotry will contain an arra
 
 const ExitSchema = z.object({
     to: IdSchema,      // direction the exit leads to
-    requiresFlag: TagSchema.optional()  // not all exits require a condition change, some are just exits
-}).strict();
+    requiresFlag: TagSchema.optional(),  // not all exits require a condition change, some are just exits
+    blockedMessage: z.string().min(1).optional(),  // if the exit is blocked, what message should be displayed to the player
+}).strict()
+.refine((exit) => !exit.blockedMessage || exit.requiresFlag, {
+    message: "blockedMessage only makes sense on an exit with requiresFlag"
+});  // if blockedMessage present, ensure a requiresFlag is also present otherwise throw
 
 const FixturesSchema = z.object({
     id: IdSchema,

@@ -22,6 +22,8 @@ export type ErrorCode =
     | "INTERNAL_ERROR"
     | "REQUIREMENT_UNMET" // user tries to take an action that they don't meet reqs, e.g. "light torch" without both a torch AND an ignition source
     | "UNKNOWN_TARGET"    // target to use item on not known
+    | "NO_EXIT"           // attempted move direction has no exit - e.g. move west is just a wall with no corresponding room
+    | "EXIT_BLOCKED"      // attempted exit is currently blocked by something, e.g. a locked iron gate 
 
 // map error codes to error categories
 // compiler enforces completeness - every code has a category
@@ -36,6 +38,8 @@ const CATEGORY: Record<ErrorCode, ErrorCategory> = {
   UNKNOWN_TOOL: "invalid_input",
   REQUIREMENT_UNMET: "rule",
   UNKNOWN_TARGET: "invalid_input",
+  NO_EXIT: "rule",
+  EXIT_BLOCKED: "rule",
 };
 
 // outcome of a toolcall

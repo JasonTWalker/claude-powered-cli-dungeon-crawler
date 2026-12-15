@@ -3,7 +3,7 @@
 // consider - moving into a new room
 // or if the player is in total darkness
 import type { World } from "./world.js";
-import { fixtureAffordances, type GameState } from "./state.js";
+import { fixtureAffordances, isFlagSet, type GameState } from "./state.js";
 import type { Direction } from "./schemas.js";
 
 export interface SeenItem { id: string; name: string; state: Record<string, boolean> }
@@ -33,7 +33,7 @@ export function perceiveRoom(world: World, state: GameState): RoomView {
     exits: Object.entries(room.exits).map(([direction, exit]) => ({
       direction: direction as Direction, // keys were validated against DirectionSchema at load
       // use flags to determine if an exit is blocked, e.g. a locked door that requires a key
-      blocked: exit!.requiresFlag !== undefined && !state.flags[exit!.requiresFlag],
+      blocked: exit!.requiresFlag !== undefined && !isFlagSet(state, exit!.requiresFlag),
     })),
     fixtures: room.fixtures.map((f) => ({
       id: f.id,
