@@ -36,7 +36,7 @@ export interface TurnResult {
 }
 
 // bound the max number of API calls per turn - to prevent infinite model looping and cap potential token cost
-export const MAX_TOOL_ROUNDS = 5;
+export const MAX_TOOL_ROUNDS = 8;
 export const FALLBACK_TEXT = "The dungeon falls strangely silent...";
 
 
