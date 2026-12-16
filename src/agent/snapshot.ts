@@ -16,7 +16,7 @@ export function buildSnapshot(world: World, state: GameState): string {
 
   return [
     "<game_state>",
-    `Room: ${room.name}. ${room.description}`,
+    `Room: ${room.name}${room.lit ? "" : " (dark)"}. ${room.description}`,
     `Exits: ${list(room.exits.map((e) => (e.blocked ? `${e.direction} (blocked)` : e.direction)))}`,
     `Fixtures: ${list(room.fixtures.map((f) => `${f.id} (${f.name}${f.affordances.length ? `, ${f.affordances.join(", ")}` : ""})`))}`,
     `On the floor: ${list(room.items.map(formatItem))}`,
