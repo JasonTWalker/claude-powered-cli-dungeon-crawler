@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 import { ItemsFileSchema, RoomsFileSchema, RulesFileSchema, type Fixture, type Rule, type Item, type Room } from "./schemas.js";
+import { LIGHT_SOURCE_TAG, LIT } from "./perception.js";
 
 
 // EVERY ID MUST BE UNIQUE: any item, room or fixture CANNOT share an ID - as this is how interaction is determined
@@ -213,6 +214,14 @@ export function buildWorld(rawItems: unknown, rawRooms: unknown, rawRukles: unkn
             }
         }
     }
+    
+    // ensure every item with the light source tag has a lit state
+    // e.g. - a lamp hat is a light source should be lit
+    for (const item of itemsFile.items) {
+    if (item.tags.includes(LIGHT_SOURCE_TAG) && !Object.hasOwn(item.state ?? {}, LIT)) {
+      throw new WorldError(`Item "${item.id}" is a ${LIGHT_SOURCE_TAG} but has no "${LIT}" state`);
+    }
+  }
 
     return { items, rooms, startRoomId: roomsFile.start, fixtures, rules: rulesFile.rules };
 }
