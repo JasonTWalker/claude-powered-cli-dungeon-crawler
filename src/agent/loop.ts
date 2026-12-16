@@ -2,7 +2,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import type { World } from "../game/world.js";
 import type { GameState } from "../game/state.js";
 import type { Registry } from "../tools/registry.js";
-import type { ToolOutcome } from "../tools/types.js";
+import { fail, type ToolOutcome } from "../tools/types.js";
 import { SYSTEM_PROMPT } from "./systemPrompt.js";
 import { buildSnapshot } from "./snapshot.js";
 import { wrapPlayerInput } from "./input.js";
@@ -37,6 +37,9 @@ export interface TurnResult {
 
 // bound the max number of API calls per turn - to prevent infinite model looping and cap potential token cost
 export const MAX_TOOL_ROUNDS = 8;
+// bound the maximum number of tool calls per tool round (multiple tool calls in the same request)
+export const MAX_CALLS_PER_ROUND = 6;
+
 export const FALLBACK_TEXT = "The dungeon falls strangely silent...";
 
 export const LAST_ROUND_NOTE =
@@ -108,15 +111,21 @@ export async function runTurn(ctx: TurnContext, playerText: string): Promise<Tur
 
       // tool results 
       const results: Anthropic.Messages.ToolResultBlockParam[] = [];
+
+      // number of tool calls in round - if too many, stop the turn and return an error
+      let calls = 0;
+
       // for each tool_use block, use the tool
       for (const block of response.content) {
         if (block.type !== "tool_use") continue;
+        calls++;
         // call the handler from the registry using the currently evaluated tool - recording ToolOutcome
-        const outcome = registry.dispatch(world, state, block.name, block.input);
+        const outcome = calls <= MAX_CALLS_PER_ROUND
+          ? registry.dispatch(world, state, block.name, block.input)
+          : fail("TOO_MANY_ACTIONS", "Too many actions at once: this one was not carried out. The player can try it next turn.");
+
         debug(`  → ${block.name} ${JSON.stringify(block.input)}`);
         debug(`  ← ${outcome.ok ? "OK " + JSON.stringify(outcome.data) : `${outcome.code}: ${outcome.message}`}`);
-
-        // add ToolOutcome to results block
         results.push(toToolResult(block.id, outcome));
       }
 
