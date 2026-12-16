@@ -25,7 +25,7 @@ describe("move", () => {
         moved: "east",
         from: "Entrance",
         first_visit: true,
-        arrived: { id: "store", name: "Store", items: [{ id: "lighter" }], exits: [{ direction: "west" }] },
+        arrived: { id: "store", name: "Store", items: [], exits: [{ direction: "west" }] },   // items not shown as the room is dark
       },
     });
     expect(state.player.roomId).toBe("store");
