@@ -1536,3 +1536,16 @@ AGENT       toToolResult → tool_result back to Claude → Claude narrates → 
 
 CLI         prints: "The key grinds in the lock, and the padlock falls open with a clang."
 ```
+
+#### Constants & Glossary
+Multiple terms throughout this project are going to be repeated, and as this is a JSON based Game Engine, having valid schemas and defined names/tags is very important. These will be validated at world compile time, with the real game data also being tested in the test suite to ensure it builds. 
+
+Constants:
+- LIGHT_SOURCE_TAG: "light_source", universal tag denoting that an item is a light source and should light the room it's in.
+- LIT: "lit", an item state tag, denoting if an item with "light_source" is actively lit or not. At build time, every item with a "light_source" tag will be validate to ensure it has this state key also.
+- GLOWING: "glowing", a fixture affordance. If a fixture, e.g. a lit brazier, has this affordance it will be visible and interactable even in a dark room, though will not illuminate the room entirely.
+
+
+Glossary:
+- item, a JSON object with a unique ID, a name, a description, tags, and state. These can be carried by the player, and are most commonly found on the floors of rooms.
+- hidden item, as above - but hidden. This means that the item exists, but is not accessible to the player until an effect places it in a room. 
