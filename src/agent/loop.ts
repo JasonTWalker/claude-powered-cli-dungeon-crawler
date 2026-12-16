@@ -39,6 +39,10 @@ export interface TurnResult {
 export const MAX_TOOL_ROUNDS = 8;
 export const FALLBACK_TEXT = "The dungeon falls strangely silent...";
 
+export const LAST_ROUND_NOTE =
+  "[Game: no more actions can be taken this turn. Narrate what has happened so far in 1-3 sentences. " +
+  "Do not describe plans; the player can continue next turn.]";
+
 
 // create an API request and await a response for the turn
 export async function runTurn(ctx: TurnContext, playerText: string): Promise<TurnResult> {
@@ -83,7 +87,10 @@ export async function runTurn(ctx: TurnContext, playerText: string): Promise<Tur
       usage.output += response.usage.output_tokens;
 
       // show stop reason if debug
-      debug(`[round ${round}] stop_reason=${response.stop_reason}`);
+      debug(
+        `[round ${round}] stop_reason=${response.stop_reason}` +
+        (response.stop_details ? ` ${JSON.stringify(response.stop_details)}` : ""),
+      );
 
       // ── Claude is finished (or stopped for another reason) ──
       if (response.stop_reason !== "tool_use") {
@@ -113,8 +120,12 @@ export async function runTurn(ctx: TurnContext, playerText: string): Promise<Tur
         results.push(toToolResult(block.id, outcome));
       }
 
-      // add all tool_results to the history
-      history.push({ role: "user", content: results });
+      const content: Anthropic.Messages.ContentBlockParam[] = [...results];
+      if (round === MAX_TOOL_ROUNDS - 1) {
+        // The next call is the last, and tools will be forbidden: say so, or Claude writes its plan instead.
+        content.push({ type: "text", text: LAST_ROUND_NOTE });
+      }
+      history.push({ role: "user", content });
 
       // on next loop, the model now sees the tool results as the last message, and likely responds with narrative text - so it exits early at the top of the next loop
     }
