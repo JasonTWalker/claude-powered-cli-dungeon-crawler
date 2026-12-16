@@ -25,6 +25,7 @@ export type ErrorCode =
     | "NO_EXIT"           // attempted move direction has no exit - e.g. move west is just a wall with no corresponding room
     | "EXIT_BLOCKED"      // attempted exit is currently blocked by something, e.g. a locked iron gate 
     | "TOO_DARK"          // item or fixture is not visibile/reachable due to darkness
+    | "TOO_MANY_ACTIONS";    // too many tool calls in one round - this one was not carried out, player can try it next turn
 
 // map error codes to error categories
 // compiler enforces completeness - every code has a category
@@ -42,6 +43,7 @@ const CATEGORY: Record<ErrorCode, ErrorCategory> = {
   NO_EXIT: "rule",
   EXIT_BLOCKED: "rule",
   TOO_DARK: "rule",
+  TOO_MANY_ACTIONS: "rule"
 };
 
 // outcome of a toolcall

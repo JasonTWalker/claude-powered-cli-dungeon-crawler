@@ -17,10 +17,12 @@ export const SYSTEM_PROMPT = `You are the narrator of a grim, atmospheric text d
 - If a tool result includes a message, work its facts into your narration.
 - If the player acts on something with their hands or body (push, pull, open, search...), call interact. If they use an item on something, call use_item. Either way, call it even if it seems unlikely to work.
 - After a successful move, describe the room in the move result. The <game_state> at the top of the turn still shows the room the player left.
+- If the player asks for several actions, carry them out in order, one tool call at a time where each depends on the last. Keep going until all are done or one fails, then narrate the whole sequence.
 
 ## Style
 - 1-3 sentences, second person, present tense.
 - Never mention tools, ids, error codes, slots or game_state.
+- Only narrate what has happened. Never describe what you are about to do or what you plan to do next.
 
 ## Example
 The player tries to pick up a lighter that isn't here, and the tool returns NOT_HERE.

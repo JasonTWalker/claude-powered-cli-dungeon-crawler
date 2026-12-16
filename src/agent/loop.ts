@@ -2,7 +2,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import type { World } from "../game/world.js";
 import type { GameState } from "../game/state.js";
 import type { Registry } from "../tools/registry.js";
-import type { ToolOutcome } from "../tools/types.js";
+import { fail, type ToolOutcome } from "../tools/types.js";
 import { SYSTEM_PROMPT } from "./systemPrompt.js";
 import { buildSnapshot } from "./snapshot.js";
 import { wrapPlayerInput } from "./input.js";
@@ -36,8 +36,15 @@ export interface TurnResult {
 }
 
 // bound the max number of API calls per turn - to prevent infinite model looping and cap potential token cost
-export const MAX_TOOL_ROUNDS = 5;
+export const MAX_TOOL_ROUNDS = 8;
+// bound the maximum number of tool calls per tool round (multiple tool calls in the same request)
+export const MAX_CALLS_PER_ROUND = 6;
+
 export const FALLBACK_TEXT = "The dungeon falls strangely silent...";
+
+export const LAST_ROUND_NOTE =
+  "[Game: no more actions can be taken this turn. Narrate what has happened so far in 1-3 sentences. " +
+  "Do not describe plans; the player can continue next turn.]";
 
 
 // create an API request and await a response for the turn
@@ -70,7 +77,7 @@ export async function runTurn(ctx: TurnContext, playerText: string): Promise<Tur
       // api request
       const response = await callModel({
         model,
-        max_tokens: 1024,
+        max_tokens: 2048,
         system: SYSTEM_PROMPT,
         tools: registry.definitions,        // all tools in registry sent on every call
         ...(lastRound ? { tool_choice: { type: "none" as const } } : {}),           // forbid tools on the final round so it ends with narration
@@ -83,7 +90,10 @@ export async function runTurn(ctx: TurnContext, playerText: string): Promise<Tur
       usage.output += response.usage.output_tokens;
 
       // show stop reason if debug
-      debug(`[round ${round}] stop_reason=${response.stop_reason}`);
+      debug(
+        `[round ${round}] stop_reason=${response.stop_reason}` +
+        (response.stop_details ? ` ${JSON.stringify(response.stop_details)}` : ""),
+      );
 
       // ── Claude is finished (or stopped for another reason) ──
       if (response.stop_reason !== "tool_use") {
@@ -101,20 +111,30 @@ export async function runTurn(ctx: TurnContext, playerText: string): Promise<Tur
 
       // tool results 
       const results: Anthropic.Messages.ToolResultBlockParam[] = [];
+
+      // number of tool calls in round - if too many, stop the turn and return an error
+      let calls = 0;
+
       // for each tool_use block, use the tool
       for (const block of response.content) {
         if (block.type !== "tool_use") continue;
+        calls++;
         // call the handler from the registry using the currently evaluated tool - recording ToolOutcome
-        const outcome = registry.dispatch(world, state, block.name, block.input);
+        const outcome = calls <= MAX_CALLS_PER_ROUND
+          ? registry.dispatch(world, state, block.name, block.input)
+          : fail("TOO_MANY_ACTIONS", "Too many actions at once: this one was not carried out. The player can try it next turn.");
+
         debug(`  → ${block.name} ${JSON.stringify(block.input)}`);
         debug(`  ← ${outcome.ok ? "OK " + JSON.stringify(outcome.data) : `${outcome.code}: ${outcome.message}`}`);
-
-        // add ToolOutcome to results block
         results.push(toToolResult(block.id, outcome));
       }
 
-      // add all tool_results to the history
-      history.push({ role: "user", content: results });
+      const content: Anthropic.Messages.ContentBlockParam[] = [...results];
+      if (round === MAX_TOOL_ROUNDS - 1) {
+        // The next call is the last, and tools will be forbidden: say so, or Claude writes its plan instead.
+        content.push({ type: "text", text: LAST_ROUND_NOTE });
+      }
+      history.push({ role: "user", content });
 
       // on next loop, the model now sees the tool results as the last message, and likely responds with narrative text - so it exits early at the top of the next loop
     }
