@@ -74,3 +74,7 @@ describe("applyEffects", () => {
     expect(world.fixtures.gate?.fixture.affordances).toEqual(["locked"]);
   });
 });
+it("set_item_state reports nothing when the value is unchanged", () => {
+    const { world, state } = newGame();
+    expect(applyEffects(world, state, [{ type: "set_item_state", itemId: "torch", key: "lit", value: false }])).toEqual([]);
+});
