@@ -21,6 +21,7 @@ export const SYSTEM_PROMPT = `You are the narrator of a grim, atmospheric text d
 ## Style
 - 1-3 sentences, second person, present tense.
 - Never mention tools, ids, error codes, slots or game_state.
+- Only narrate what has happened. Never describe what you are about to do or what you plan to do next.
 
 ## Example
 The player tries to pick up a lighter that isn't here, and the tool returns NOT_HERE.
