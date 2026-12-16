@@ -70,7 +70,7 @@ export async function runTurn(ctx: TurnContext, playerText: string): Promise<Tur
       // api request
       const response = await callModel({
         model,
-        max_tokens: 1024,
+        max_tokens: 2048,
         system: SYSTEM_PROMPT,
         tools: registry.definitions,        // all tools in registry sent on every call
         ...(lastRound ? { tool_choice: { type: "none" as const } } : {}),           // forbid tools on the final round so it ends with narration
