@@ -43,9 +43,10 @@ export function resolveTarget(world: World, state: GameState, id: string): Targe
 
   if (Object.hasOwn(world.fixtures, id)) {
     const { roomId } = world.fixtures[id]!;
-    return roomId === here
+    if (roomId !== here) return { found: false, reason: "out_of_reach" };
+    return lit || fixtureAffordances(world, state, id).includes(GLOWING)
       ? { found: true, target: { kind: "fixture", id, roomId } }
-      : { found: false, reason: "out_of_reach" };
+      : { found: false, reason: "too_dark" };
   }
 
   return { found: false, reason: "unknown" };
