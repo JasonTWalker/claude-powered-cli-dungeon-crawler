@@ -1,9 +1,9 @@
 import type { World } from "../../game/world.js";
 import { findItem, type GameState } from "../../game/state.js";
 import { defineTool, fail, ok, type ToolOutcome } from "../types.js";
-
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
+import { isRoomLit } from "../../game/perception.js";
 
 // What the handler accepts, checked at runtime
 export const PickUpInputSchema = z.object({ item_id: z.string() }).strict();
@@ -48,6 +48,10 @@ export function pickUp(world: World, state: GameState, { item_id }: PickUpInput)
   // cannot pick up an item in a different room
   if (location?.where !== "room" || location.roomId !== state.player.roomId) {
     return fail("NOT_HERE", `${item.name} is not in the current room.`);
+  }
+  // cannot interact with an item that is too dark to see
+  if (!isRoomLit(world, state)) {
+    return fail("TOO_DARK", "It is too dark to find anything on the floor.");
   }
   // cannot pick up an item if inventory is full
   if (state.player.inventory.length >= state.player.maxSlots) {
