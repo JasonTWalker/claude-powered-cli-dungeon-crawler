@@ -4,6 +4,7 @@ import { runTurn, MAX_TOOL_ROUNDS, type CallModel } from "../../src/agent/loop.j
 import { registry } from "../../src/tools/registry.js";
 import { newGame } from "../fixtures.js";
 import { reply, scripted, text, toolUse } from "./fakeModel.js";
+import { LAST_ROUND_NOTE } from "../../src/agent/loop.js";
 
 function setup(callModel: CallModel) {
   const { world, state } = newGame();
@@ -111,4 +112,23 @@ describe("runTurn", () => {
     expect(sent).not.toContain("<game_state>Carrying: sword");
     expect(state.player.inventory).toEqual([]);
   });
+  
+  it("warns Claude before the final round, after the tool results", async () => {
+    const loops = Array.from({ length: MAX_TOOL_ROUNDS - 1 }, (_, i) =>
+      reply("tool_use", toolUse(`toolu_${i}`, "check_inventory", {})));
+    const { callModel, calls } = scripted(...loops, reply("end_turn", text("You pause.")));
+    const { ctx } = setup(callModel);
+
+    await runTurn(ctx, "keep checking my pack");
+
+    // The final request ends with the note, after the tool result
+    const final = calls.at(-1)!.messages.at(-1)!.content as Anthropic.Messages.ContentBlockParam[];
+    expect(final[0]).toMatchObject({ type: "tool_result" });
+    expect(final.at(-1)).toEqual({ type: "text", text: LAST_ROUND_NOTE });
+
+    // Earlier requests have no note
+    const earlier = calls[1]!.messages.at(-1)!.content as Anthropic.Messages.ContentBlockParam[];
+    expect(earlier.every((block) => block.type === "tool_result")).toBe(true);
+  });
+
 });
