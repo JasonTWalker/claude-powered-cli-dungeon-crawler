@@ -72,6 +72,20 @@
         { "type": "set_item_state", "itemId": "torch", "key": "lit", "value": false }
       ],
       "message": "The gate groans open, and a gust of cold air from the dark beyond snuffs out your torch."
+    },
+    {
+      "id": "make_fishing_hook",
+      "match": { "item": { "id": "twine" }, "target": { "id": "bent_nail" }, "eitherWay": true },
+      "requires": [
+        { "type": "has_item", "itemId": "twine", "failMessage": "You need to be holding the twine." },
+        { "type": "has_item", "itemId": "bent_nail", "failMessage": "You need to be holding the nail." }
+      ],
+      "effects": [
+        { "type": "consume_item", "itemId": "twine" },
+        { "type": "consume_item", "itemId": "bent_nail" },
+        { "type": "give_item", "itemId": "fishing_hook" }
+      ],
+      "message": "You knot the twine around the curl of the nail. It makes a passable fishing hook, for a dungeon with no fish."
     }
   ]
 }

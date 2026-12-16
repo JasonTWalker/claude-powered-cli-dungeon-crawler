@@ -24,6 +24,24 @@
       "name": "Stale Bread",
       "description": "A heel of bread hard enough to knock on. Someone left in a hurry.",
       "tags": ["food"]
+    },
+    {
+      "id": "twine",
+      "name": "Length of Twine",
+      "description": "A short coil of waxed twine, still strong despite the damp.",
+      "tags": []
+    },
+    {
+      "id": "bent_nail",
+      "name": "Bent Nail",
+      "description": "An old iron nail, bent almost into a curl.",
+      "tags": []
+    },
+    {
+      "id": "fishing_hook",
+      "name": "Crude Fishing Hook",
+      "description": "A bent nail tied to a length of twine. Somewhere, a fish is unimpressed.",
+      "tags": []
     }
   ]
 }
