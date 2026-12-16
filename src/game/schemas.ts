@@ -88,6 +88,8 @@ export const EffectSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("add_affordance"), fixtureId: IdSchema, affordance: TagSchema }).strict(),
   z.object({ type: z.literal("remove_affordance"), fixtureId: IdSchema, affordance: TagSchema }).strict(),
   z.object({ type: z.literal("place_item"), itemId: IdSchema, roomId: IdSchema }).strict(),
+  z.object({ type: z.literal("consume_item"), itemId: IdSchema }).strict(),
+  z.object({ type: z.literal("give_item"), itemId: IdSchema }).strict(),
 ]);
 
 
@@ -103,7 +105,7 @@ const ActionsSchema = z
   .transform((value) => (Array.isArray(value) ? value : [value]));
 
 
-const ItemMatchSchema = z.object({ item: MatcherSchema, target: MatcherSchema }).strict();
+const ItemMatchSchema = z.object({ item: MatcherSchema, target: MatcherSchema, eitherWay: z.boolean().optional() }).strict();   // optional eitherWay flag for combining item rules
 const ActionMatchSchema = z.object({ action: ActionsSchema, target: MatcherSchema }).strict();
 
 // how each rule in the rules table is defined
