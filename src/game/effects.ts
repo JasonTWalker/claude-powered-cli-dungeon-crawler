@@ -39,7 +39,7 @@ function applyEffect(world: World, state: GameState, effect: Effect): string | n
       if (findItem(state, effect.itemId)) return null; // already somewhere: nothing changes
       const room = state.rooms[effect.roomId]!;
       room.items = [...room.items, effect.itemId];
-      return `${world.items[effect.itemId]!.name} is now on the floor of ${world.rooms[effect.roomId]!.name}`;
+      return `${effect.itemId} (${world.items[effect.itemId]!.name} is now on the floor of ${world.rooms[effect.roomId]!.name})`;
     }
   }
 }
