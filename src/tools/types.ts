@@ -24,6 +24,7 @@ export type ErrorCode =
     | "UNKNOWN_TARGET"    // target to use item on not known
     | "NO_EXIT"           // attempted move direction has no exit - e.g. move west is just a wall with no corresponding room
     | "EXIT_BLOCKED"      // attempted exit is currently blocked by something, e.g. a locked iron gate 
+    | "TOO_DARK"          // item or fixture is not visibile/reachable due to darkness
 
 // map error codes to error categories
 // compiler enforces completeness - every code has a category
@@ -40,6 +41,7 @@ const CATEGORY: Record<ErrorCode, ErrorCategory> = {
   UNKNOWN_TARGET: "invalid_input",
   NO_EXIT: "rule",
   EXIT_BLOCKED: "rule",
+  TOO_DARK: "rule",
 };
 
 // outcome of a toolcall
