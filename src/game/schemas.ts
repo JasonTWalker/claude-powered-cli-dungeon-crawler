@@ -113,10 +113,13 @@ export const RuleSchema = z
     id: IdSchema,                                                                               // "light_torch_rule"
     match: z.union([ItemMatchSchema, ActionMatchSchema]),                   // id: "torch", tag: "ignition_source"
     requires: z.array(RequirementSchema),                                                       // Requires { "has_item": "torch"}, { "has_tag": "ignition_source"}
-    effects: z.array(EffectSchema).min(1),                                                      // Effects { "set_item_state", "torch", "lit": true}
+    effects: z.array(EffectSchema),                                                             // Effects { "set_item_state", "torch", "lit": true}
     message: z.string().min(1).optional(), // a fact for Claude to narrate on success           // message: "The torch blazes into flame."
   })
-  .strict();
+  .strict()
+  .refine((rule) => rule.effects.length > 0 || rule.message !== undefined, {
+    message: "a rule with no effects needs a hint message or otherwise for Claude to narrate",
+  });
 
 
 // to validate the rules.json file at compile time or with "npm run typecheck"

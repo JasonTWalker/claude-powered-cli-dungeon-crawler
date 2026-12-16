@@ -35,10 +35,17 @@ describe("rules: shape", () => {
     expect(() => build(rules)).toThrow(WorldError);
   });
 
-  it("rejects a rule with no effects", () => {
+  it("rejects a rule with no effects and no message", () => {
     const rules = validRules();
     rules.rules[0].effects = [];
-    expect(() => build(rules)).toThrow(WorldError);
+    delete rules.rules[0].message;
+    expect(() => build(rules)).toThrow(/needs a hint message/);
+  });
+
+  it("accepts a hint rule: no effects, just a message", () => {
+    const rules = validRules();
+    rules.rules[0].effects = [];
+    expect(() => build(rules)).not.toThrow();
   });
 
   it("rejects duplicate rule ids", () => {

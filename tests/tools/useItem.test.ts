@@ -1,3 +1,6 @@
+import { buildWorld } from "../../src/game/world.js";
+import { createInitialState } from "../../src/game/state.js";
+import { validItems, validRooms, validRules } from "../fixtures.js";
 import { describe, it, expect } from "vitest";
 import { useItem } from "../../src/tools/actions/useItem.js";
 import { carrying, newGame } from "../fixtures.js";
@@ -98,5 +101,35 @@ describe("useItem: invalid or unreachable", () => {
   it("checks the item before the target", () => {
     const { world, state } = newGame();
     expect(useItem(world, state, { item_id: "torch", target_id: "dragon" })).toMatchObject({ code: "NOT_CARRIED" });
+  });
+});
+
+describe("useItem: hint rules", () => {
+  it("returns the hint's message, with no changes", () => {
+    const rules = validRules();
+    rules.rules.push({
+      id: "lighter_gate_hint",
+      match: { item: { id: "lighter" }, target: { id: "gate" } },
+      requires: [],
+      effects: [],
+      message: "The tiny flame does nothing to the cold iron.",
+    });
+    const world = buildWorld(validItems(), validRooms(), rules);
+    const state = createInitialState(world);
+    state.rooms.store!.items = [];
+    state.player.inventory.push("lighter");
+    const before = structuredClone(state);
+
+    expect(useItem(world, state, { item_id: "lighter", target_id: "gate" })).toEqual({
+      ok: true,
+      data: {
+        rule: "lighter_gate_hint",
+        item: "Lighter",
+        target: "Gate",
+        message: "The tiny flame does nothing to the cold iron.",
+        changes: [],
+      },
+    });
+    expect(state).toEqual(before);
   });
 });
