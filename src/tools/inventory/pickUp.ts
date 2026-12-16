@@ -39,6 +39,9 @@ export function pickUp(world: World, state: GameState, { item_id }: PickUpInput)
 
   // cannot pickup an item already in inventory
   const location = findItem(state, item_id);
+  if (!location) {
+    return fail("UNKNOWN_ITEM", `No item with id "${item_id}" exists.`); // hidden: treat as unknown
+  }
   if (location?.where === "inventory") {
     return fail("ALREADY_CARRIED", `${item.name} is already in the inventory.`);    // error messages are written for Claude to understand
   }
