@@ -8,7 +8,9 @@ import { findItem } from "./state.js";
 function applyEffect(world: World, state: GameState, effect: Effect): string | null {
   switch (effect.type) {
     case "set_item_state": {
-      state.itemStates[effect.itemId]![effect.key] = effect.value;
+      const itemState = state.itemStates[effect.itemId]!;
+      if (itemState[effect.key] === effect.value) return null; // already so: nothing changed
+      itemState[effect.key] = effect.value;
       const name = world.items[effect.itemId]!.name;
       return `${name} is now ${effect.value ? effect.key : `not ${effect.key}`}`;
     }

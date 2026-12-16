@@ -12,11 +12,11 @@ export function requireTarget(
 ): { target: Target } | { failure: ToolOutcome } {
   const lookup = resolveTarget(world, state, targetId);
   if (lookup.found) return { target: lookup.target };
-  return {
-    failure: lookup.reason === "unknown"
-      ? fail("UNKNOWN_TARGET", `Nothing with id "${targetId}" exists.`)
-      : fail("NOT_HERE", `${nameOf(world, targetId)} is not within reach.`),
-  };
+
+  if (lookup.reason === "unknown") return { failure: fail("UNKNOWN_TARGET", `Nothing with id "${targetId}" exists.`) };
+  if (lookup.reason === "too_dark") return { failure: fail("TOO_DARK", "It is too dark to see that.") };
+  return { failure: fail("NOT_HERE", `${nameOf(world, targetId)} is not within reach.`) };
+
 }
 
 // The second half of every rule-driven tool: no rule → no effect; otherwise check, then change.

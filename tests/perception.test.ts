@@ -13,6 +13,7 @@ describe("perceiveRoom", () => {
     expect(perceiveRoom(world, state)).toEqual({
       id: "entrance",
       name: "Entrance",
+      lit: true,
       description: "Steps.",
       exits: [{ direction: "east", blocked: false }],
       fixtures: [{ id: "gate", name: "Gate", affordances: ["locked"] }],
@@ -23,7 +24,7 @@ describe("perceiveRoom", () => {
   it("follows the player to another room", () => {
     const { world, state } = newGame();
     state.player.roomId = "store";
-    expect(perceiveRoom(world, state)).toMatchObject({ name: "Store", items: [{ id: "lighter" }] });
+    expect(perceiveRoom(world, state)).toMatchObject({ name: "Store", items: [] }); // no items shown despite lighter being present due to darkness flag
   });
 
   it("shows an exit as blocked until its flag is set", () => {

@@ -67,8 +67,11 @@
         { "type": "fixture_affordance", "fixtureId": "iron_gate", "affordance": "locked", "present": false,
           "failMessage": "The gate rattles but won't move. It's locked." }
       ],
-      "effects": [{ "type": "set_flag", "flag": "gate_open", "value": true }],
-      "message": "The gate groans open on rusted hinges. Darkness waits beyond."
+      "effects": [
+        { "type": "set_flag", "flag": "gate_open", "value": true },
+        { "type": "set_item_state", "itemId": "torch", "key": "lit", "value": false }
+      ],
+      "message": "The gate groans open, and a gust of cold air from the dark beyond snuffs out your torch."
     }
   ]
 }

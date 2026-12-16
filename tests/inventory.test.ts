@@ -50,6 +50,11 @@ describe("pickUp", () => {
     expect(outcome).toMatchObject({ ok: false, code: "INVENTORY_FULL" });
     expect(state).toEqual(before);
   });
+
+  it("treats a hidden item as unknown", () => {
+    const { world, state } = newGame();
+    expect(pickUp(world, state, { item_id: "coin" })).toMatchObject({ code: "UNKNOWN_ITEM" });
+  });
 });
 
 describe("drop", () => {

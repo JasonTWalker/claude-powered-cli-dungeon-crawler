@@ -4,6 +4,7 @@
 
 import type { World } from "./world.js";
 import { findItem, fixtureAffordances, type GameState } from "./state.js";
+import { GLOWING, isRoomLit } from "./perception.js";
 
 export type Target =
     | { kind: "item"; id: string; carried: boolean}
@@ -14,7 +15,7 @@ export type Target =
 // failure reason provided to determine error category
 export type TargetLookup =
     | { found: true; target: Target}
-    | { found: false; reason: "unknown" | "out_of_reach" };
+    | { found: false; reason: "unknown" | "out_of_reach" | "too_dark"};
 
 // Display name of an item or fixture. Only call with an id that is known to exist.
 export function nameOf(world: World, id: string): string {
@@ -25,6 +26,7 @@ export function nameOf(world: World, id: string): string {
 
 export function resolveTarget(world: World, state: GameState, id: string): TargetLookup {
   const here = state.player.roomId;
+  const lit = isRoomLit(world, state);
 
   if (Object.hasOwn(world.items, id)) {
     const location = findItem(state, id);
@@ -33,17 +35,18 @@ export function resolveTarget(world: World, state: GameState, id: string): Targe
     if (location?.where === "inventory") {
       return { found: true, target: { kind: "item", id, carried: true } };
     }
-    if (location?.where === "room" && location.roomId === here) {
-      return { found: true, target: { kind: "item", id, carried: false } };
-    }
-    return { found: false, reason: "out_of_reach" };
+    if (location.roomId !== here) return { found: false, reason: "out_of_reach" };
+    return lit
+      ? { found: true, target: { kind: "item", id, carried: false } }
+      : { found: false, reason: "too_dark" };
   }
 
   if (Object.hasOwn(world.fixtures, id)) {
     const { roomId } = world.fixtures[id]!;
-    return roomId === here
+    if (roomId !== here) return { found: false, reason: "out_of_reach" };
+    return lit || fixtureAffordances(world, state, id).includes(GLOWING)
       ? { found: true, target: { kind: "fixture", id, roomId } }
-      : { found: false, reason: "out_of_reach" };
+      : { found: false, reason: "too_dark" };
   }
 
   return { found: false, reason: "unknown" };
