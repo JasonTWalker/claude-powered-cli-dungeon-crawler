@@ -1547,5 +1547,12 @@ Constants:
 
 
 Glossary:
+- schema validation, our engine runs on JSON - with Zod schemas enforcing schema rules at compile time, which our test suite ran in CI checks for.
 - item, a JSON object with a unique ID, a name, a description, tags, and state. These can be carried by the player, and are most commonly found on the floors of rooms.
-- hidden item, as above - but hidden. This means that the item exists, but is not accessible to the player until an effect places it in a room. 
+- hidden item, as above - but hidden. This means that the item exists, but is not accessible to the player until an effect places it in a room.
+- matcher, determines if a tool call for either useItem or an action with a passed ID matches a rule
+- findRule, helper function that uses specificity to determine which rule to apply to the tool call
+- snapshot, information provided to claude to help narration at each turn, wrapped in XML tags. provides information such as room name, description, items that can be seen.
+- tool, a function that modifies game state programmatically that Claude can call. all tool calls are validated before changes - e.g. tool call for picking up an item, is the item visible and in reach of the player?
+- 
+  
