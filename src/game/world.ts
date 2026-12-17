@@ -118,6 +118,10 @@ function checkRuleReferences(rules: Rule[], items: World["items"], rooms: World[
         throw new WorldError(`${where("match.item")} uses tag "${item.tag}", which no item has`);
       }
     }
+    // eitherWay swaps item and target, so the target must be something you could hold.
+    if ("item" in rule.match && rule.match.eitherWay && "id" in target && !isItem(target.id)) {
+      throw new WorldError(`${where("match")} uses eitherWay, but its target "${target.id}" is not an item`);
+    }
     if ("id" in target && !isItem(target.id) && !isFixture(target.id)) {
       throw new WorldError(`${where("match.target")} refers to unknown item or fixture "${target.id}"`);
     }
@@ -153,7 +157,42 @@ function checkRuleReferences(rules: Rule[], items: World["items"], rooms: World[
           }
           placedByRule.add(effect.itemId);
           break;
+        case "consume_item":
+          needItem(effect.itemId, "effects");
+          break;
+        case "give_item":
+          needItem(effect.itemId, "effects");
+          if (startsPlaced.has(effect.itemId)) {
+            throw new WorldError(`${where("effects")} gives "${effect.itemId}", which already starts in a room`);
+          }
+          placedByRule.add(effect.itemId); // a given item counts as reachable
+          break;
       }
+
+
+    // Every give_item must follow a consume_item of an item the player is SURE to be carrying,
+    // so there is always a free slot. Sure to be carried: anything in a has_item requirement,
+    // plus match.item for one-way rules (use_item checks it's carried). Not for eitherWay rules:
+    // swapped, match.item is the TARGET, which may be lying on the floor.
+    const surelyCarried = new Set<string>();
+    for (const req of rule.requires) if (req.type === "has_item") surelyCarried.add(req.itemId);
+    if ("item" in rule.match && !rule.match.eitherWay && "id" in rule.match.item) {
+      surelyCarried.add(rule.match.item.id);
+    }
+
+    let freedSlots = 0;
+    for (const effect of rule.effects) {
+      if (effect.type === "consume_item" && surelyCarried.has(effect.itemId)) freedSlots += 1;
+      if (effect.type === "give_item") {
+        if (freedSlots === 0) {
+          throw new WorldError(
+            `${where("effects")} gives "${effect.itemId}" without first consuming an item the player is sure to be carrying`,
+          );
+        }
+        freedSlots -= 1;
+      }
+    }
+      
     }
   }
 

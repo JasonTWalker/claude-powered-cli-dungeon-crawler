@@ -18,6 +18,7 @@ export interface GameState {
   };
   rooms: Record<string, RoomState>;     // maps room ID's to their actual state
   itemStates: Record<string, Record<string, boolean>>; // item id → e.g. { torch: { lit: false } }
+  consumed: string[];                   // item IDs that have been used up, e.g. combined into something
   flags: Record<string, boolean>;      // e.g. { gate_open: true }, as exits don't change - only the flag determining if they're open
   turn: number;
 }
@@ -49,6 +50,7 @@ export function createInitialState(world: World, maxSlots = DEFAULT_MAX_SLOTS): 
     player: { roomId: world.startRoomId, inventory: [], maxSlots },     // puts player in world start location e.g. exit, no items in inventory to start
     rooms,
     itemStates,
+    consumed: [],
     flags: {},          // starts empty, flags that aren't set count as false. false will always be true is the good-case, e.g. exit open
     turn: 0,            // counter for each player turn for logging purposes and token tracking
   };

@@ -23,6 +23,19 @@ function specificity(rule: Rule): number {
   return means + ("id" in rule.match.target ? 1 : 0);
 }
 
+// Does this rule apply to using `means` on `target`? eitherWay item rules also match with the two swapped.
+// only validate either way when both targets are items - e.g. using a locked iron gate on a rope doesn't make sense
+function applies(world: World, state: GameState, rule: Rule, means: Means, target: Target, targetTags: string[]): boolean {
+  if (matchesMeans(world, rule, means) && matches(rule.match.target, target.id, targetTags)) return true;
+
+  if ("item" in means && "item" in rule.match && rule.match.eitherWay && target.kind === "item") {
+    const usedTags = world.items[means.item]!.tags;
+    return matches(rule.match.item, target.id, targetTags) && matches(rule.match.target, means.item, usedTags);
+  }
+  return false;
+}
+
+
 // The best rule for using itemId on target, or null if none applies.
 // Precondition: itemId is a real item (use_item checks this first).
 export function findRule(world: World, state: GameState, means: Means, target: Target): Rule | null {
@@ -30,8 +43,7 @@ export function findRule(world: World, state: GameState, means: Means, target: T
 
   let best: Rule | null = null;
   for (const rule of world.rules) {
-    if (!matchesMeans(world, rule, means)) continue;
-    if (!matches(rule.match.target, target.id, targetTags)) continue;
+    if (!applies(world, state, rule, means, target, targetTags)) continue;   
     if (!best || specificity(rule) > specificity(best)) best = rule;
   }
   return best;
