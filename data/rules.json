@@ -27,19 +27,19 @@
       "id": "burn_cobweb",
       "match": { "item": { "id": "torch" }, "target": { "id": "cobweb" } },
       "requires": [
-        { "type": "fixture_affordance", "fixtureId": "cobweb", "affordance": "blocking", "present": true,
+        { "type": "fixture_affordance", "fixtureId": "cobweb", "affordance": "blocking_rags", "present": true,
           "failMessage": "Only scorched threads remain of the cobweb." },
         { "type": "item_state", "itemId": "torch", "key": "lit", "value": true,
           "failMessage": "The unlit torch just tangles in the sticky web." }
       ],
-      "effects": [{ "type": "remove_affordance", "fixtureId": "cobweb", "affordance": "blocking" }],
+      "effects": [{ "type": "remove_affordance", "fixtureId": "cobweb", "affordance": "blocking_rags" }],
       "message": "The web shrivels and flares, raining glowing ash onto the rags beneath."
     },
     {
       "id": "search_rags",
       "match": { "action": "search", "target": { "id": "rag_pile" } },
       "requires": [
-        { "type": "fixture_affordance", "fixtureId": "cobweb", "affordance": "blocking", "present": false,
+        { "type": "fixture_affordance", "fixtureId": "cobweb", "affordance": "blocking_rags", "present": false,
           "failMessage": "A thick sheet of cobweb covers the rags. You can't get your hands in." },
         { "type": "fixture_affordance", "fixtureId": "rag_pile", "affordance": "searched", "present": false,
           "failMessage": "You've already turned over every rag. Nothing else is there." }

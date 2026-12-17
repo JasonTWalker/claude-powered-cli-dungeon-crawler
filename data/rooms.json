@@ -25,7 +25,7 @@
           "id": "cobweb",
           "name": "Thick Cobweb",
           "description": "A grey sheet of web stretched across the far corner, heavy with dust. Something lumpy lies beneath it.",
-          "affordances": ["blocking"]
+          "affordances": ["blocking_rags"]
         },
         {
           "id": "rag_pile",
