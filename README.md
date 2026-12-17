@@ -5,6 +5,16 @@ Full disclosure, this game has been heavily vibe-coded, with architectural decis
 
 <hr>
 
+## Initial Setup
+- Clone repo
+- npm install
+- ignore crtiical vulernability warnings
+- create .env in project root with ANTHROPIC-API-KEY="key#" (refactor this later with a .example.env and have it copy, then prompt to populate)
+- begin with 'npm run game' with optional arg suffix ' -- --debug'
+
+
+<hr>
+
 ## Mapping Course Contents to Game Mechanics
 
 ### Tool Usage, Results and Input/Output Schema 
