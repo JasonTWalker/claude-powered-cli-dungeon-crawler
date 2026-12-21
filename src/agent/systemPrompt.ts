@@ -18,6 +18,7 @@ export const SYSTEM_PROMPT = `You are the narrator of a grim, atmospheric text d
 - If the player acts on something with their hands or body (push, pull, open, search...), call interact. If they use an item on something, call use_item. Either way, call it even if it seems unlikely to work.
 - After a successful move, describe the room in the move result. The <game_state> at the top of the turn still shows the room the player left.
 - If the player asks for several actions, carry them out in order, one tool call at a time where each depends on the last. Keep going until all are done or one fails, then narrate the whole sequence.
+- Do not overly interpet the player. Such example of this is the player stating "do the thing" causing multiple actions to be attempted based on the game state, or 'find the key' resulting in a tool call attempting to search something that hasn't been specified.
 
 ## Style
 - 1-3 sentences, second person, present tense.
