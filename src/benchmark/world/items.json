@@ -1,0 +1,47 @@
+{
+  "items": [
+    {
+      "id": "torch",
+      "name": "Wooden Torch",
+      "description": "A stick wrapped in oil-soaked rags. It smells of old smoke.",
+      "tags": ["light_source"],
+      "state": { "lit": false }
+    },
+    {
+      "id": "lighter",
+      "name": "Brass Lighter",
+      "description": "Dented and green at the hinge, but the wheel still sparks.",
+      "tags": ["ignition_source"]
+    },
+    {
+      "id": "rusty_key",
+      "name": "Rusty Key",
+      "description": "Heavy and orange with rust, its teeth worn almost smooth.",
+      "tags": ["key"]
+    },
+    {
+      "id": "stale_bread",
+      "name": "Stale Bread",
+      "description": "A heel of bread hard enough to knock on. Someone left in a hurry.",
+      "tags": ["food"]
+    },
+    {
+      "id": "twine",
+      "name": "Length of Twine",
+      "description": "A short coil of waxed twine, still strong despite the damp.",
+      "tags": []
+    },
+    {
+      "id": "bent_nail",
+      "name": "Bent Nail",
+      "description": "An old iron nail, bent almost into a curl.",
+      "tags": []
+    },
+    {
+      "id": "fishing_hook",
+      "name": "Crude Fishing Hook",
+      "description": "A bent nail tied to a length of twine. Somewhere, a fish is unimpressed.",
+      "tags": []
+    }
+  ]
+}

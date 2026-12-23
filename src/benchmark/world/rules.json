@@ -1,0 +1,91 @@
+{
+  "rules": [
+    {
+      "id": "open_niche",
+      "match": { "action": ["push", "pull", "open"], "target": { "id": "stone_niche" } },
+      "requires": [
+        { "type": "fixture_affordance", "fixtureId": "stone_niche", "affordance": "closed", "present": true,
+          "failMessage": "The niche already stands open and empty." }
+      ],
+      "effects": [
+        { "type": "remove_affordance", "fixtureId": "stone_niche", "affordance": "closed" },
+        { "type": "place_item", "itemId": "lighter", "roomId": "entrance" }
+      ],
+      "message": "The slab grinds aside. Something small and brass tumbles out onto the floor."
+    },
+    {
+      "id": "light_torch",
+      "match": { "item": { "tag": "ignition_source" }, "target": { "id": "torch" } },
+      "requires": [
+        { "type": "has_item", "itemId": "torch", "failMessage": "The player is not holding the torch." },
+        { "type": "item_state", "itemId": "torch", "key": "lit", "value": false, "failMessage": "The torch is already lit." }
+      ],
+      "effects": [{ "type": "set_item_state", "itemId": "torch", "key": "lit", "value": true }],
+      "message": "The oil-soaked rags catch and the torch burns steadily."
+    },
+    {
+      "id": "burn_cobweb",
+      "match": { "item": { "id": "torch" }, "target": { "id": "cobweb" } },
+      "requires": [
+        { "type": "fixture_affordance", "fixtureId": "cobweb", "affordance": "blocking_rags", "present": true,
+          "failMessage": "Only scorched threads remain of the cobweb." },
+        { "type": "item_state", "itemId": "torch", "key": "lit", "value": true,
+          "failMessage": "The unlit torch just tangles in the sticky web." }
+      ],
+      "effects": [{ "type": "remove_affordance", "fixtureId": "cobweb", "affordance": "blocking_rags" }],
+      "message": "The web shrivels and flares, raining glowing ash onto the rags beneath."
+    },
+    {
+      "id": "search_rags",
+      "match": { "action": "search", "target": { "id": "rag_pile" } },
+      "requires": [
+        { "type": "fixture_affordance", "fixtureId": "cobweb", "affordance": "blocking_rags", "present": false,
+          "failMessage": "A thick sheet of cobweb covers the rags. You can't get your hands in." },
+        { "type": "fixture_affordance", "fixtureId": "rag_pile", "affordance": "searched", "present": false,
+          "failMessage": "You've already turned over every rag. Nothing else is there." }
+      ],
+      "effects": [
+        { "type": "add_affordance", "fixtureId": "rag_pile", "affordance": "searched" },
+        { "type": "place_item", "itemId": "rusty_key", "roomId": "entrance" }
+      ],
+      "message": "Beneath the rotten cloth, your fingers close on cold iron: a rusty key."
+    },
+    {
+      "id": "unlock_gate",
+      "match": { "item": { "id": "rusty_key" }, "target": { "id": "iron_gate" } },
+      "requires": [
+        { "type": "fixture_affordance", "fixtureId": "iron_gate", "affordance": "locked", "present": true,
+          "failMessage": "The gate is already unlocked." }
+      ],
+      "effects": [{ "type": "remove_affordance", "fixtureId": "iron_gate", "affordance": "locked" }],
+      "message": "The key grinds in the lock, and the padlock falls away."
+    },
+    {
+      "id": "push_gate",
+      "match": { "action": "push", "target": { "id": "iron_gate" } },
+      "requires": [
+        { "type": "fixture_affordance", "fixtureId": "iron_gate", "affordance": "locked", "present": false,
+          "failMessage": "The gate rattles but won't move. It's locked." }
+      ],
+      "effects": [
+        { "type": "set_flag", "flag": "gate_open", "value": true },
+        { "type": "set_item_state", "itemId": "torch", "key": "lit", "value": false }
+      ],
+      "message": "The gate groans open, and a gust of cold air from the dark beyond snuffs out your torch."
+    },
+    {
+      "id": "make_fishing_hook",
+      "match": { "item": { "id": "twine" }, "target": { "id": "bent_nail" }, "eitherWay": true },
+      "requires": [
+        { "type": "has_item", "itemId": "twine", "failMessage": "You need to be holding the twine." },
+        { "type": "has_item", "itemId": "bent_nail", "failMessage": "You need to be holding the nail." }
+      ],
+      "effects": [
+        { "type": "consume_item", "itemId": "twine" },
+        { "type": "consume_item", "itemId": "bent_nail" },
+        { "type": "give_item", "itemId": "fishing_hook" }
+      ],
+      "message": "You knot the twine around the curl of the nail. It makes a passable fishing hook, for a dungeon with no fish."
+    }
+  ]
+}
