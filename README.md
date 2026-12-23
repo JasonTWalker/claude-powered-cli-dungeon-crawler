@@ -73,6 +73,10 @@ Candidates for logging include:
 
 ## Game Architecture
 
+Expand sections to show how the game has been created, with explanations of each component of the Architecture. Forewarned, it is incredibly verbose. 
+
+<details><summary>Expand Architecture Definitions and Logic</summary>
+
 ### World Schema Definitions
 
 The template from which the game will be generated out of. This is how rooms and their pass conditions are defined, using Zod to ensure rigid schema definitions.
@@ -1430,6 +1434,8 @@ Example Rules Schema:
   ]
 }
 ```
+
+</details>
 
 </details>
 
