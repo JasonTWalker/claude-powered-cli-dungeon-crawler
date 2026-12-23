@@ -32,7 +32,7 @@ export interface TurnContext {
 export interface TurnResult {
   text: string;
   rounds: number;
-  usage: { input: number; output: number };
+  usage: { input: number; output: number; cacheRead: number; cacheWrite: number };
 }
 
 // bound the max number of API calls per turn - to prevent infinite model looping and cap potential token cost
@@ -56,7 +56,7 @@ export async function runTurn(ctx: TurnContext, playerText: string): Promise<Tur
 
   // how long history was before this turn - allows try/catch to rety a failure from this point if needed
   const startLength = history.length;
-  const usage = { input: 0, output: 0 };        // running cost total
+  const usage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };        // running cost total
 
 
   // turn begins:
@@ -88,6 +88,8 @@ export async function runTurn(ctx: TurnContext, playerText: string): Promise<Tur
       // tally usage
       usage.input += response.usage.input_tokens;
       usage.output += response.usage.output_tokens;
+      usage.cacheRead += response.usage.cache_read_input_tokens ?? 0;   // ?? s chache field in fake model for testing doesn't have these fields, so default to 0
+      usage.cacheWrite += response.usage.cache_creation_input_tokens ?? 0;
 
       // show stop reason if debug
       debug(
